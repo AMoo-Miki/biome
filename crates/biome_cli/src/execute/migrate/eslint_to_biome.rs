@@ -2064,6 +2064,81 @@ mod tests {
         );
     }
 
+    /// Returns the maximum the migration installed, or `None` when it left the
+    /// rule on Biome's default.
+    fn migrated_complexity_maximum(eslint_rule_config: &str) -> Option<u32> {
+        let rule = migrate_complexity_rule(
+            eslint_rule_config,
+            MigrationOptions {
+                include_inspired: false,
+                include_nursery: true,
+            },
+        )?;
+
+        match rule {
+            biome_config::RuleConfiguration::WithOptions(rule) => {
+                rule.options.max_allowed_complexity
+            }
+            biome_config::RuleConfiguration::Plain(_) => None,
+        }
+    }
+
+    /// ESLint resolves the threshold as `option.maximum || option.max`, so the
+    /// deprecated spelling wins when a configuration sets both.
+    ///
+    /// Preferring `max` would silently tighten the threshold the project was
+    /// already linting against, turning a clean migration into new errors.
+    #[test]
+    fn complexity_prefers_the_deprecated_maximum_over_max() {
+        assert_eq!(
+            migrated_complexity_maximum(r#"["error", { "max": 3, "maximum": 9 }]"#),
+            Some(9)
+        );
+        assert_eq!(
+            migrated_complexity_maximum(r#"["error", { "maximum": 9 }]"#),
+            Some(9)
+        );
+        assert_eq!(
+            migrated_complexity_maximum(r#"["error", { "max": 3 }]"#),
+            Some(3)
+        );
+    }
+
+    /// A maximum of zero reports every scope, so it is a real threshold and has
+    /// to survive the migration.
+    ///
+    /// ESLint's `||` treats zero as absent and, with no `max` to fall back on,
+    /// compares against `undefined` and reports nothing at all. That follows
+    /// from the operator rather than from an intent to disable the rule, so the
+    /// zero is migrated literally instead.
+    #[test]
+    fn complexity_keeps_an_explicit_zero_maximum() {
+        assert_eq!(migrated_complexity_maximum(r#"["error", 0]"#), Some(0));
+        assert_eq!(
+            migrated_complexity_maximum(r#"["error", { "max": 0 }]"#),
+            Some(0)
+        );
+        assert_eq!(
+            migrated_complexity_maximum(r#"["error", { "maximum": 0 }]"#),
+            Some(0)
+        );
+    }
+
+    /// A configuration that relies on ESLint's default installs no options,
+    /// which is only correct while the two defaults agree.
+    #[test]
+    fn complexity_relies_on_the_default_shared_with_eslint() {
+        assert_eq!(
+            NoExcessiveCyclomaticComplexityOptions::DEFAULT_MAX_ALLOWED_COMPLEXITY,
+            20,
+            "ESLint's `complexity` rule defaults to 20, and the migration omits \
+             the option on the basis that Biome's default is the same"
+        );
+
+        assert_eq!(migrated_complexity_maximum(r#"["error", {}]"#), None);
+        assert_eq!(migrated_complexity_maximum(r#""error""#), None);
+    }
+
     /// A maximum that ESLint would reject must be reported rather than silently
     /// replaced by a default, which would change what the migrated rule reports.
     #[test]

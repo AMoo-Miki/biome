@@ -26,8 +26,10 @@ declare_lint_rule! {
     ///
     /// - a function declaration, function expression, or arrow function;
     /// - a method, getter, setter, or constructor;
-    /// - a class field initializer;
-    /// - a class static block.
+    /// - a class field initializer, including an `accessor` field;
+    /// - a class static block;
+    /// - a TypeScript signature that declares a callable without a body, such
+    ///   as a `declare function`, an overload, or an `abstract` member.
     ///
     /// A nested scope never contributes to the scope that contains it, so
     /// extracting a branch into a helper always lowers the score of the
@@ -36,15 +38,27 @@ declare_lint_rule! {
     /// The score grows by one for every `if`, `for`, `for...in`, `for...of`,
     /// `while`, `do...while`, `catch`, conditional expression, logical
     /// expression, logical assignment (`&&=`, `||=`, `??=`), optional member
-    /// access, optional call, default parameter, and default value in a
-    /// destructuring pattern. Nesting, `else`, `try`, `finally`, `default`,
-    /// plain assignments, jumps, and calls are free.
+    /// access, optional call, and default value, whether the default belongs to
+    /// a parameter, a binding pattern, or a destructuring assignment. Nesting,
+    /// `else`, `try`, `finally`, `default`, plain assignments, jumps, and calls
+    /// are free.
     ///
-    /// This is the McCabe metric that ESLint's `complexity` rule reports. It is
-    /// unrelated to
+    /// This rule reports a McCabe-style cyclomatic complexity count that matches
+    /// ESLint's [`complexity`](https://eslint.org/docs/latest/rules/complexity)
+    /// rule. It is unrelated to
     /// [`noExcessiveCognitiveComplexity`](https://biomejs.dev/linter/rules/no-excessive-cognitive-complexity),
     /// which scores how hard code is to read rather than how many paths it has,
     /// and the two rules can be enabled together.
+    ///
+    /// Please be aware of two differences from ESLint. The initializer of an
+    /// `accessor` field is scored as its own scope, the same as any other class
+    /// field initializer; ESLint charges it to the surrounding code instead,
+    /// which attributes branches that run while an instance is constructed to a
+    /// function that may never run them. A body-less TypeScript signature opens
+    /// a scope of its own, where ESLint opens none because it has no body to
+    /// walk. Such a signature holds no branches apart from any default values
+    /// its parameters carry, so the difference is usually only visible at a
+    /// `maxAllowedComplexity` of `0`.
     ///
     /// ## Examples
     ///
@@ -117,10 +131,12 @@ declare_lint_rule! {
     ///
     /// Selects how a `switch` statement is scored.
     ///
-    /// - `"classic"`: every `case` clause other than `default` adds one, so a
-    ///   `switch` costs as much as the branches it contains.
+    /// - `"classic"`: every `case` clause other than `default` adds one, the
+    ///   same model ESLint uses. Several labels that fall through to one
+    ///   statement still add one each, rather than counting as a single branch.
     /// - `"modified"`: the whole `switch` adds one, no matter how many `case`
-    ///   clauses it has.
+    ///   clauses it has. This is ESLint's `"modified"` variant: it counts fewer
+    ///   branches for a large `switch` than McCabe-style scoring does.
     ///
     /// Default: `"classic"`
     ///
@@ -177,7 +193,7 @@ impl Rule for NoExcessiveCyclomaticComplexity {
         Some(
             RuleDiagnostic::new(
                 rule_category!(),
-                label_range(scope)?,
+                label_range(scope),
                 markup! {
                     "Excessive cyclomatic complexity of "{complexity}" detected (max: "{max_allowed_complexity}")."
                 },
@@ -291,7 +307,14 @@ fn is_method_like(kind: JsSyntaxKind) -> bool {
 /// Returns whether `kind` names a method-like member rather than describing what
 /// the member evaluates.
 ///
-/// The modifier lists are included because they hold the member's decorators.
+/// The modifier lists are included because a method, getter, or setter keeps its
+/// decorators there, and a decorator is scored with the code around the class.
+/// A constructor cannot carry a decorator, but its modifier list is listed too
+/// so that the partition below stays exhaustive.
+///
+/// This must name every `modifiers` and `name` slot of every kind in
+/// [`is_method_like`], because [`belongs_to_another_scope`] treats the children
+/// it does not name as belonging to the member.
 fn is_member_name(kind: JsSyntaxKind) -> bool {
     use JsSyntaxKind::*;
     matches!(
@@ -299,6 +322,10 @@ fn is_member_name(kind: JsSyntaxKind) -> bool {
         JS_COMPUTED_MEMBER_NAME
             | JS_CONSTRUCTOR_MODIFIER_LIST
             | JS_LITERAL_MEMBER_NAME
+            // A metavariable only appears when Grit metavariables are enabled,
+            // which the linter never does. It is named so that the partition
+            // stays exhaustive if that changes.
+            | JS_METAVARIABLE
             | JS_METHOD_MODIFIER_LIST
             | JS_PRIVATE_CLASS_MEMBER_NAME
             | TS_METHOD_SIGNATURE_MODIFIER_LIST
@@ -317,19 +344,26 @@ fn is_class_field_value(node: &JsSyntaxNode) -> bool {
         })
 }
 
-/// Returns whether `node` is the default value of a binding, which adds the path
-/// taken when the bound value is missing.
+/// Returns whether `node` is a default value, which adds the path taken when the
+/// value it stands in for is missing.
 ///
-/// Defaults in an assignment target such as `({ a = 1 } = b)` are excluded,
-/// because ESLint's `complexity` rule only scores defaults that belong to a
-/// binding pattern.
-fn is_binding_default(node: &JsSyntaxNode) -> bool {
+/// Defaults in a binding pattern (`function f(a = 1) {}`) and in an assignment
+/// target (`({ a = 1 } = b)`) both count. Each evaluates only when its subject
+/// is `undefined`, so each is a condition in the control flow, which is what
+/// the cyclomatic measure counts.
+///
+/// The initializer of a variable declarator, an enum member, or a class field
+/// always evaluates, so none of those is a default.
+fn is_default_value(node: &JsSyntaxNode) -> bool {
     use JsSyntaxKind::*;
     node.parent().is_some_and(|parent| {
         matches!(
             parent.kind(),
-            JS_ARRAY_BINDING_PATTERN_ELEMENT
+            JS_ARRAY_ASSIGNMENT_PATTERN_ELEMENT
+                | JS_ARRAY_BINDING_PATTERN_ELEMENT
                 | JS_FORMAL_PARAMETER
+                | JS_OBJECT_ASSIGNMENT_PATTERN_PROPERTY
+                | JS_OBJECT_ASSIGNMENT_PATTERN_SHORTHAND_PROPERTY
                 | JS_OBJECT_BINDING_PATTERN_PROPERTY
                 | JS_OBJECT_BINDING_PATTERN_SHORTHAND_PROPERTY
         )
@@ -394,7 +428,7 @@ fn paths_added_by(node: &JsSyntaxNode, variant: CyclomaticComplexityVariant) -> 
         | JS_WHILE_STATEMENT => 1,
         JS_CASE_CLAUSE => u32::from(variant == CyclomaticComplexityVariant::Classic),
         JS_SWITCH_STATEMENT => u32::from(variant == CyclomaticComplexityVariant::Modified),
-        JS_INITIALIZER_CLAUSE => u32::from(is_binding_default(node)),
+        JS_INITIALIZER_CLAUSE => u32::from(is_default_value(node)),
         JS_ASSIGNMENT_EXPRESSION => u32::from(
             JsAssignmentExpression::cast_ref(node)
                 .and_then(|assignment| assignment.operator().ok())
@@ -420,12 +454,18 @@ fn paths_added_by(node: &JsSyntaxNode, variant: CyclomaticComplexityVariant) -> 
 /// Returns the range that identifies `scope` in a diagnostic.
 ///
 /// The name of the scope is preferred so that the code frame stays short, then
-/// the token that introduces the scope, then its first token.
-fn label_range(scope: &JsSyntaxNode) -> Option<TextRange> {
-    scope_name_range(scope)
-        .or_else(|| introducing_token_range(scope))
-        .or_else(|| scope.first_token().map(|token| token.text_trimmed_range()))
-        .filter(|range| !range.is_empty())
+/// the token that introduces it. A scope spans at least one token, so its own
+/// range always serves as a last resort.
+///
+/// This is deliberately infallible. A scope is reported only after its
+/// complexity has already been found to exceed the maximum, so a missing range
+/// must not be able to discard that result.
+fn label_range(scope: &JsSyntaxNode) -> TextRange {
+    [scope_name_range(scope), introducing_token_range(scope)]
+        .into_iter()
+        .flatten()
+        .find(|range| !range.is_empty())
+        .unwrap_or_else(|| scope.text_trimmed_range())
 }
 
 /// Returns the range of the name a scope is declared with, if it has one.

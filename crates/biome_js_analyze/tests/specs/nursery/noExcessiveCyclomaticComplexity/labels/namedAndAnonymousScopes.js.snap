@@ -17,6 +17,16 @@ const arrow = () => {};
 
 const arrowWithOneParameter = (value) => value;
 
+// A bare parameter is a direct child of the arrow, so without an explicit guard
+// it would be picked up as the arrow's name and labeled `value` instead of `=>`.
+// The parenthesized form above cannot catch that, because its parameter sits
+// inside a parameter list where the name search never looks.
+const arrowWithBareParameter = value => value;
+
+// `first_token` here is `async`, so this is the only shape where the search for
+// the introducing `function` token is what produces the label.
+const asyncExpression = async function () {};
+
 export default function exported() {}
 
 class Named {
@@ -155,7 +165,7 @@ namedAndAnonymousScopes.js:12:39 lint/nursery/noExcessiveCyclomaticComplexity �
   > 12 │ const arrowWithOneParameter = (value) => value;
        │                                       ^^
     13 │ 
-    14 │ export default function exported() {}
+    14 │ // A bare parameter is a direct child of the arrow, so without an explicit guard
   
   i Each independent path through this function has to be understood and tested separately.
   
@@ -167,16 +177,58 @@ namedAndAnonymousScopes.js:12:39 lint/nursery/noExcessiveCyclomaticComplexity �
 ```
 
 ```
-namedAndAnonymousScopes.js:14:25 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━
+namedAndAnonymousScopes.js:18:38 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━
 
   i Excessive cyclomatic complexity of 1 detected (max: 0).
   
-    12 │ const arrowWithOneParameter = (value) => value;
-    13 │ 
-  > 14 │ export default function exported() {}
+    16 │ // The parenthesized form above cannot catch that, because its parameter sits
+    17 │ // inside a parameter list where the name search never looks.
+  > 18 │ const arrowWithBareParameter = value => value;
+       │                                      ^^
+    19 │ 
+    20 │ // `first_token` here is `async`, so this is the only shape where the search for
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+namedAndAnonymousScopes.js:22:31 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    20 │ // `first_token` here is `async`, so this is the only shape where the search for
+    21 │ // the introducing `function` token is what produces the label.
+  > 22 │ const asyncExpression = async function () {};
+       │                               ^^^^^^^^
+    23 │ 
+    24 │ export default function exported() {}
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+namedAndAnonymousScopes.js:24:25 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    22 │ const asyncExpression = async function () {};
+    23 │ 
+  > 24 │ export default function exported() {}
        │                         ^^^^^^^^
-    15 │ 
-    16 │ class Named {
+    25 │ 
+    26 │ class Named {
   
   i Each independent path through this function has to be understood and tested separately.
   
@@ -188,15 +240,15 @@ namedAndAnonymousScopes.js:14:25 lint/nursery/noExcessiveCyclomaticComplexity �
 ```
 
 ```
-namedAndAnonymousScopes.js:17:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
+namedAndAnonymousScopes.js:27:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
 
   i Excessive cyclomatic complexity of 1 detected (max: 0).
   
-    16 │ class Named {
-  > 17 │ 	constructor() {}
+    26 │ class Named {
+  > 27 │ 	constructor() {}
        │ 	^^^^^^^^^^^
-    18 │ 
-    19 │ 	method() {}
+    28 │ 
+    29 │ 	method() {}
   
   i Each independent path through this constructor has to be understood and tested separately.
   
@@ -208,16 +260,16 @@ namedAndAnonymousScopes.js:17:2 lint/nursery/noExcessiveCyclomaticComplexity ━
 ```
 
 ```
-namedAndAnonymousScopes.js:19:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
+namedAndAnonymousScopes.js:29:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
 
   i Excessive cyclomatic complexity of 1 detected (max: 0).
   
-    17 │ 	constructor() {}
-    18 │ 
-  > 19 │ 	method() {}
+    27 │ 	constructor() {}
+    28 │ 
+  > 29 │ 	method() {}
        │ 	^^^^^^
-    20 │ 
-    21 │ 	get getter() {
+    30 │ 
+    31 │ 	get getter() {
   
   i Each independent path through this method has to be understood and tested separately.
   
@@ -229,16 +281,16 @@ namedAndAnonymousScopes.js:19:2 lint/nursery/noExcessiveCyclomaticComplexity ━
 ```
 
 ```
-namedAndAnonymousScopes.js:21:6 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
+namedAndAnonymousScopes.js:31:6 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
 
   i Excessive cyclomatic complexity of 1 detected (max: 0).
   
-    19 │ 	method() {}
-    20 │ 
-  > 21 │ 	get getter() {
+    29 │ 	method() {}
+    30 │ 
+  > 31 │ 	get getter() {
        │ 	    ^^^^^^
-    22 │ 		return 1;
-    23 │ 	}
+    32 │ 		return 1;
+    33 │ 	}
   
   i Each independent path through this getter has to be understood and tested separately.
   
@@ -250,16 +302,16 @@ namedAndAnonymousScopes.js:21:6 lint/nursery/noExcessiveCyclomaticComplexity ━
 ```
 
 ```
-namedAndAnonymousScopes.js:25:6 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
+namedAndAnonymousScopes.js:35:6 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
 
   i Excessive cyclomatic complexity of 1 detected (max: 0).
   
-    23 │ 	}
-    24 │ 
-  > 25 │ 	set setter(value) {}
+    33 │ 	}
+    34 │ 
+  > 35 │ 	set setter(value) {}
        │ 	    ^^^^^^
-    26 │ 
-    27 │ 	static staticMethod() {}
+    36 │ 
+    37 │ 	static staticMethod() {}
   
   i Each independent path through this setter has to be understood and tested separately.
   
@@ -271,125 +323,20 @@ namedAndAnonymousScopes.js:25:6 lint/nursery/noExcessiveCyclomaticComplexity ━
 ```
 
 ```
-namedAndAnonymousScopes.js:27:9 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
+namedAndAnonymousScopes.js:37:9 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
 
   i Excessive cyclomatic complexity of 1 detected (max: 0).
   
-    25 │ 	set setter(value) {}
-    26 │ 
-  > 27 │ 	static staticMethod() {}
+    35 │ 	set setter(value) {}
+    36 │ 
+  > 37 │ 	static staticMethod() {}
        │ 	       ^^^^^^^^^^^^
-    28 │ 
-    29 │ 	#privateMethod() {}
-  
-  i Each independent path through this method has to be understood and tested separately.
-  
-  i Reduce the number of branches in this method, for example by extracting some of them into their own functions.
-  
-  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
-  
-
-```
-
-```
-namedAndAnonymousScopes.js:29:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
-
-  i Excessive cyclomatic complexity of 1 detected (max: 0).
-  
-    27 │ 	static staticMethod() {}
-    28 │ 
-  > 29 │ 	#privateMethod() {}
-       │ 	^^^^^^^^^^^^^^
-    30 │ 
-    31 │ 	["computedMethod"]() {}
-  
-  i Each independent path through this method has to be understood and tested separately.
-  
-  i Reduce the number of branches in this method, for example by extracting some of them into their own functions.
-  
-  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
-  
-
-```
-
-```
-namedAndAnonymousScopes.js:31:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
-
-  i Excessive cyclomatic complexity of 1 detected (max: 0).
-  
-    29 │ 	#privateMethod() {}
-    30 │ 
-  > 31 │ 	["computedMethod"]() {}
-       │ 	^^^^^^^^^^^^^^^^^^
-    32 │ 
-    33 │ 	field = 1;
-  
-  i Each independent path through this method has to be understood and tested separately.
-  
-  i Reduce the number of branches in this method, for example by extracting some of them into their own functions.
-  
-  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
-  
-
-```
-
-```
-namedAndAnonymousScopes.js:33:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
-
-  i Excessive cyclomatic complexity of 1 detected (max: 0).
-  
-    31 │ 	["computedMethod"]() {}
-    32 │ 
-  > 33 │ 	field = 1;
-       │ 	^^^^^
-    34 │ 
-    35 │ 	["computedField"] = 2;
-  
-  i Each independent path through this class field initializer has to be understood and tested separately.
-  
-  i Reduce the number of branches in this class field initializer, for example by extracting some of them into their own functions.
-  
-  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
-  
-
-```
-
-```
-namedAndAnonymousScopes.js:35:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
-
-  i Excessive cyclomatic complexity of 1 detected (max: 0).
-  
-    33 │ 	field = 1;
-    34 │ 
-  > 35 │ 	["computedField"] = 2;
-       │ 	^^^^^^^^^^^^^^^^^
-    36 │ 
-    37 │ 	#privateField = 3;
-  
-  i Each independent path through this class field initializer has to be understood and tested separately.
-  
-  i Reduce the number of branches in this class field initializer, for example by extracting some of them into their own functions.
-  
-  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
-  
-
-```
-
-```
-namedAndAnonymousScopes.js:37:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
-
-  i Excessive cyclomatic complexity of 1 detected (max: 0).
-  
-    35 │ 	["computedField"] = 2;
-    36 │ 
-  > 37 │ 	#privateField = 3;
-       │ 	^^^^^^^^^^^^^
     38 │ 
-    39 │ 	static {
+    39 │ 	#privateMethod() {}
   
-  i Each independent path through this class field initializer has to be understood and tested separately.
+  i Each independent path through this method has to be understood and tested separately.
   
-  i Reduce the number of branches in this class field initializer, for example by extracting some of them into their own functions.
+  i Reduce the number of branches in this method, for example by extracting some of them into their own functions.
   
   i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
   
@@ -401,16 +348,58 @@ namedAndAnonymousScopes.js:39:2 lint/nursery/noExcessiveCyclomaticComplexity ━
 
   i Excessive cyclomatic complexity of 1 detected (max: 0).
   
-    37 │ 	#privateField = 3;
+    37 │ 	static staticMethod() {}
     38 │ 
-  > 39 │ 	static {
-       │ 	^^^^^^
-    40 │ 		this.ready = true;
-    41 │ 	}
+  > 39 │ 	#privateMethod() {}
+       │ 	^^^^^^^^^^^^^^
+    40 │ 
+    41 │ 	["computedMethod"]() {}
   
-  i Each independent path through this class static block has to be understood and tested separately.
+  i Each independent path through this method has to be understood and tested separately.
   
-  i Reduce the number of branches in this class static block, for example by extracting some of them into their own functions.
+  i Reduce the number of branches in this method, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+namedAndAnonymousScopes.js:41:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    39 │ 	#privateMethod() {}
+    40 │ 
+  > 41 │ 	["computedMethod"]() {}
+       │ 	^^^^^^^^^^^^^^^^^^
+    42 │ 
+    43 │ 	field = 1;
+  
+  i Each independent path through this method has to be understood and tested separately.
+  
+  i Reduce the number of branches in this method, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+namedAndAnonymousScopes.js:43:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    41 │ 	["computedMethod"]() {}
+    42 │ 
+  > 43 │ 	field = 1;
+       │ 	^^^^^
+    44 │ 
+    45 │ 	["computedField"] = 2;
+  
+  i Each independent path through this class field initializer has to be understood and tested separately.
+  
+  i Reduce the number of branches in this class field initializer, for example by extracting some of them into their own functions.
   
   i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
   
@@ -422,11 +411,74 @@ namedAndAnonymousScopes.js:45:2 lint/nursery/noExcessiveCyclomaticComplexity ━
 
   i Excessive cyclomatic complexity of 1 detected (max: 0).
   
-    44 │ const object = {
-  > 45 │ 	method() {},
+    43 │ 	field = 1;
+    44 │ 
+  > 45 │ 	["computedField"] = 2;
+       │ 	^^^^^^^^^^^^^^^^^
+    46 │ 
+    47 │ 	#privateField = 3;
+  
+  i Each independent path through this class field initializer has to be understood and tested separately.
+  
+  i Reduce the number of branches in this class field initializer, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+namedAndAnonymousScopes.js:47:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    45 │ 	["computedField"] = 2;
+    46 │ 
+  > 47 │ 	#privateField = 3;
+       │ 	^^^^^^^^^^^^^
+    48 │ 
+    49 │ 	static {
+  
+  i Each independent path through this class field initializer has to be understood and tested separately.
+  
+  i Reduce the number of branches in this class field initializer, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+namedAndAnonymousScopes.js:49:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    47 │ 	#privateField = 3;
+    48 │ 
+  > 49 │ 	static {
        │ 	^^^^^^
-    46 │ 	get getter() {
-    47 │ 		return 1;
+    50 │ 		this.ready = true;
+    51 │ 	}
+  
+  i Each independent path through this class static block has to be understood and tested separately.
+  
+  i Reduce the number of branches in this class static block, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+namedAndAnonymousScopes.js:55:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    54 │ const object = {
+  > 55 │ 	method() {},
+       │ 	^^^^^^
+    56 │ 	get getter() {
+    57 │ 		return 1;
   
   i Each independent path through this method has to be understood and tested separately.
   
@@ -438,16 +490,16 @@ namedAndAnonymousScopes.js:45:2 lint/nursery/noExcessiveCyclomaticComplexity ━
 ```
 
 ```
-namedAndAnonymousScopes.js:46:6 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
+namedAndAnonymousScopes.js:56:6 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
 
   i Excessive cyclomatic complexity of 1 detected (max: 0).
   
-    44 │ const object = {
-    45 │ 	method() {},
-  > 46 │ 	get getter() {
+    54 │ const object = {
+    55 │ 	method() {},
+  > 56 │ 	get getter() {
        │ 	    ^^^^^^
-    47 │ 		return 1;
-    48 │ 	},
+    57 │ 		return 1;
+    58 │ 	},
   
   i Each independent path through this getter has to be understood and tested separately.
   
@@ -459,16 +511,16 @@ namedAndAnonymousScopes.js:46:6 lint/nursery/noExcessiveCyclomaticComplexity ━
 ```
 
 ```
-namedAndAnonymousScopes.js:49:6 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
+namedAndAnonymousScopes.js:59:6 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
 
   i Excessive cyclomatic complexity of 1 detected (max: 0).
   
-    47 │ 		return 1;
-    48 │ 	},
-  > 49 │ 	set setter(value) {},
+    57 │ 		return 1;
+    58 │ 	},
+  > 59 │ 	set setter(value) {},
        │ 	    ^^^^^^
-    50 │ 	["computed"]() {},
-    51 │ 	property: function () {},
+    60 │ 	["computed"]() {},
+    61 │ 	property: function () {},
   
   i Each independent path through this setter has to be understood and tested separately.
   
@@ -480,16 +532,16 @@ namedAndAnonymousScopes.js:49:6 lint/nursery/noExcessiveCyclomaticComplexity ━
 ```
 
 ```
-namedAndAnonymousScopes.js:50:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
+namedAndAnonymousScopes.js:60:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━
 
   i Excessive cyclomatic complexity of 1 detected (max: 0).
   
-    48 │ 	},
-    49 │ 	set setter(value) {},
-  > 50 │ 	["computed"]() {},
+    58 │ 	},
+    59 │ 	set setter(value) {},
+  > 60 │ 	["computed"]() {},
        │ 	^^^^^^^^^^^^
-    51 │ 	property: function () {},
-    52 │ 	arrow: () => {},
+    61 │ 	property: function () {},
+    62 │ 	arrow: () => {},
   
   i Each independent path through this method has to be understood and tested separately.
   
@@ -501,16 +553,16 @@ namedAndAnonymousScopes.js:50:2 lint/nursery/noExcessiveCyclomaticComplexity ━
 ```
 
 ```
-namedAndAnonymousScopes.js:51:12 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━
+namedAndAnonymousScopes.js:61:12 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━
 
   i Excessive cyclomatic complexity of 1 detected (max: 0).
   
-    49 │ 	set setter(value) {},
-    50 │ 	["computed"]() {},
-  > 51 │ 	property: function () {},
+    59 │ 	set setter(value) {},
+    60 │ 	["computed"]() {},
+  > 61 │ 	property: function () {},
        │ 	          ^^^^^^^^
-    52 │ 	arrow: () => {},
-    53 │ };
+    62 │ 	arrow: () => {},
+    63 │ };
   
   i Each independent path through this function has to be understood and tested separately.
   
@@ -522,16 +574,16 @@ namedAndAnonymousScopes.js:51:12 lint/nursery/noExcessiveCyclomaticComplexity �
 ```
 
 ```
-namedAndAnonymousScopes.js:52:12 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━
+namedAndAnonymousScopes.js:62:12 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━
 
   i Excessive cyclomatic complexity of 1 detected (max: 0).
   
-    50 │ 	["computed"]() {},
-    51 │ 	property: function () {},
-  > 52 │ 	arrow: () => {},
+    60 │ 	["computed"]() {},
+    61 │ 	property: function () {},
+  > 62 │ 	arrow: () => {},
        │ 	          ^^
-    53 │ };
-    54 │ 
+    63 │ };
+    64 │ 
   
   i Each independent path through this function has to be understood and tested separately.
   

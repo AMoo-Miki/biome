@@ -1,0 +1,330 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: typedSignatures.ts
+---
+# Input
+```ts
+// TypeScript members that declare a signature without a body still open a
+// scope, because a signature is a callable whose complexity is scored on its
+// own. Each one below therefore reports a complexity of 1 against a maximum of
+// zero, and removing any of its kinds from the rule's scope predicates makes a
+// diagnostic disappear from this snapshot.
+//
+// The maximum is zero on purpose. At any higher maximum a signature scores 1,
+// reports nothing, and the fixture would pass even if the kind were dropped.
+
+declare function declared(a: string): void;
+
+// Biome's parser accepts a parameter default on a body-less signature even
+// though TypeScript rejects it. The default is scored like any other, so this
+// is the one signature here that does not score 1, and the snapshot records the
+// higher score rather than implying every signature is branch-free.
+declare function defaulted(a = 1, b = 2): void;
+
+declare module "ambient" {
+	export default function exported(a: string): void;
+}
+
+// An initializer in an ambient class is a field-initializer scope, so the
+// logical operator is scored here and not against the surrounding module.
+declare class Ambient {
+	readonly initialized = a || b;
+}
+
+class Overloads {
+	constructor(a: string);
+	constructor(a: number);
+	constructor(a: unknown) {}
+
+	method(a: string): void;
+	method(a: number): void;
+	method(a: unknown): void {}
+}
+
+abstract class Abstract {
+	abstract get value(): string;
+	abstract set value(next: string);
+	abstract method(a: string): void;
+}
+
+// Type-only declarations are not scopes and must contribute no diagnostic. They
+// are the negative control: if they ever started opening scopes, this snapshot
+// would gain entries rather than silently accept them.
+interface NotAScope {
+	method(a: string): void;
+	property: string;
+}
+
+type AlsoNotAScope = (a: string) => void;
+
+```
+
+# Diagnostics
+```
+typedSignatures.ts:10:18 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+     8 │ // reports nothing, and the fixture would pass even if the kind were dropped.
+     9 │ 
+  > 10 │ declare function declared(a: string): void;
+       │                  ^^^^^^^^
+    11 │ 
+    12 │ // Biome's parser accepts a parameter default on a body-less signature even
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+typedSignatures.ts:16:18 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 3 detected (max: 0).
+  
+    14 │ // is the one signature here that does not score 1, and the snapshot records the
+    15 │ // higher score rather than implying every signature is branch-free.
+  > 16 │ declare function defaulted(a = 1, b = 2): void;
+       │                  ^^^^^^^^^
+    17 │ 
+    18 │ declare module "ambient" {
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+typedSignatures.ts:19:26 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    18 │ declare module "ambient" {
+  > 19 │ 	export default function exported(a: string): void;
+       │ 	                        ^^^^^^^^
+    20 │ }
+    21 │ 
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+typedSignatures.ts:25:11 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 0).
+  
+    23 │ // logical operator is scored here and not against the surrounding module.
+    24 │ declare class Ambient {
+  > 25 │ 	readonly initialized = a || b;
+       │ 	         ^^^^^^^^^^^
+    26 │ }
+    27 │ 
+  
+  i Each independent path through this class field initializer has to be understood and tested separately.
+  
+  i Reduce the number of branches in this class field initializer, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+typedSignatures.ts:29:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    28 │ class Overloads {
+  > 29 │ 	constructor(a: string);
+       │ 	^^^^^^^^^^^
+    30 │ 	constructor(a: number);
+    31 │ 	constructor(a: unknown) {}
+  
+  i Each independent path through this constructor has to be understood and tested separately.
+  
+  i Reduce the number of branches in this constructor, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+typedSignatures.ts:30:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    28 │ class Overloads {
+    29 │ 	constructor(a: string);
+  > 30 │ 	constructor(a: number);
+       │ 	^^^^^^^^^^^
+    31 │ 	constructor(a: unknown) {}
+    32 │ 
+  
+  i Each independent path through this constructor has to be understood and tested separately.
+  
+  i Reduce the number of branches in this constructor, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+typedSignatures.ts:31:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    29 │ 	constructor(a: string);
+    30 │ 	constructor(a: number);
+  > 31 │ 	constructor(a: unknown) {}
+       │ 	^^^^^^^^^^^
+    32 │ 
+    33 │ 	method(a: string): void;
+  
+  i Each independent path through this constructor has to be understood and tested separately.
+  
+  i Reduce the number of branches in this constructor, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+typedSignatures.ts:33:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    31 │ 	constructor(a: unknown) {}
+    32 │ 
+  > 33 │ 	method(a: string): void;
+       │ 	^^^^^^
+    34 │ 	method(a: number): void;
+    35 │ 	method(a: unknown): void {}
+  
+  i Each independent path through this method has to be understood and tested separately.
+  
+  i Reduce the number of branches in this method, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+typedSignatures.ts:34:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    33 │ 	method(a: string): void;
+  > 34 │ 	method(a: number): void;
+       │ 	^^^^^^
+    35 │ 	method(a: unknown): void {}
+    36 │ }
+  
+  i Each independent path through this method has to be understood and tested separately.
+  
+  i Reduce the number of branches in this method, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+typedSignatures.ts:35:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    33 │ 	method(a: string): void;
+    34 │ 	method(a: number): void;
+  > 35 │ 	method(a: unknown): void {}
+       │ 	^^^^^^
+    36 │ }
+    37 │ 
+  
+  i Each independent path through this method has to be understood and tested separately.
+  
+  i Reduce the number of branches in this method, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+typedSignatures.ts:39:15 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    38 │ abstract class Abstract {
+  > 39 │ 	abstract get value(): string;
+       │ 	             ^^^^^
+    40 │ 	abstract set value(next: string);
+    41 │ 	abstract method(a: string): void;
+  
+  i Each independent path through this getter has to be understood and tested separately.
+  
+  i Reduce the number of branches in this getter, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+typedSignatures.ts:40:15 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    38 │ abstract class Abstract {
+    39 │ 	abstract get value(): string;
+  > 40 │ 	abstract set value(next: string);
+       │ 	             ^^^^^
+    41 │ 	abstract method(a: string): void;
+    42 │ }
+  
+  i Each independent path through this setter has to be understood and tested separately.
+  
+  i Reduce the number of branches in this setter, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+typedSignatures.ts:41:11 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    39 │ 	abstract get value(): string;
+    40 │ 	abstract set value(next: string);
+  > 41 │ 	abstract method(a: string): void;
+       │ 	         ^^^^^^
+    42 │ }
+    43 │ 
+  
+  i Each independent path through this method has to be understood and tested separately.
+  
+  i Reduce the number of branches in this method, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```

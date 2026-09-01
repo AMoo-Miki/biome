@@ -1,0 +1,18 @@
+// A default in a destructuring assignment evaluates only when its subject is
+// `undefined`, so it is a condition and adds one path. Against a maximum of
+// zero the first three snippets therefore report a complexity of two.
+//
+// Do not "fix" these to one to match Oxlint. Oxlint scores them one only
+// because its AST models an assignment-target default as a node its visitor
+// never reaches, not because the metric excludes them; ESLint counts them.
+// See `accessorFields.js` for the divergence that runs the other way.
+//
+// The last snippet is the control that keeps this fixture honest: a plain
+// assignment is not a default and must stay at one, so a change that counted
+// every assignment would fail here rather than look correct.
+[
+	"function a(x, y) { ({ y = 1 } = x); }",
+	"function a(x, y) { ({ z: y = 1 } = x); }",
+	"function a(x, y) { [y = 1] = x; }",
+	"function a(x, y) { y = 1; }"
+]

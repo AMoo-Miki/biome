@@ -1,6 +1,6 @@
 ---
 source: crates/biome_cli/src/execute/migrate/eslint_to_biome.rs
-expression: max_wins_over_maximum.jsonc
+expression: maximum_wins_over_max.jsonc
 ---
 ## ESLint Config
 
@@ -26,7 +26,7 @@ expression: max_wins_over_maximum.jsonc
 			"nursery": {
 				"noExcessiveCyclomaticComplexity": {
 					"level": "error",
-					"options": { "maxAllowedComplexity": 3 }
+					"options": { "maxAllowedComplexity": 9 }
 				}
 			}
 		}

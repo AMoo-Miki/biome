@@ -11,6 +11,16 @@ const arrow = () => {};
 
 const arrowWithOneParameter = (value) => value;
 
+// A bare parameter is a direct child of the arrow, so without an explicit guard
+// it would be picked up as the arrow's name and labeled `value` instead of `=>`.
+// The parenthesized form above cannot catch that, because its parameter sits
+// inside a parameter list where the name search never looks.
+const arrowWithBareParameter = value => value;
+
+// `first_token` here is `async`, so this is the only shape where the search for
+// the introducing `function` token is what produces the label.
+const asyncExpression = async function () {};
+
 export default function exported() {}
 
 class Named {
