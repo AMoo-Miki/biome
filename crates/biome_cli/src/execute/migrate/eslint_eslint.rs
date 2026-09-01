@@ -4,6 +4,7 @@ use biome_deserialize::{
 };
 use biome_deserialize_macros::Deserializable;
 use biome_rowan::TextRange;
+use biome_rule_options::no_excessive_cyclomatic_complexity::NoExcessiveCyclomaticComplexityOptions;
 use rustc_hash::FxHashMap;
 use std::borrow::Cow;
 use std::hash::{Hash, Hasher};
@@ -656,20 +657,26 @@ impl From<NoConsoleOptions> for biome_rule_options::no_console::NoConsoleOptions
 /// its own or an object holding the maximum and the metric variant.
 #[derive(Debug, Default)]
 pub(crate) struct ComplexityOptions {
-    max: Option<u32>,
+    /// Held as a `u64` because ESLint's schema sets no upper bound on the
+    /// maximum, while Biome's own option is a `u32`.
+    max: Option<u64>,
     variant: Option<ComplexityVariant>,
 }
 
 impl ComplexityOptions {
-    /// Returns the Biome options, or `None` when ESLint's defaults are in
-    /// effect and Biome therefore needs no options at all.
-    pub(crate) fn into_biome_options(
-        self,
-    ) -> Option<
-        biome_rule_options::no_excessive_cyclomatic_complexity::NoExcessiveCyclomaticComplexityOptions,
-    >{
-        let options = biome_rule_options::no_excessive_cyclomatic_complexity::NoExcessiveCyclomaticComplexityOptions {
-            max_allowed_complexity: self.max,
+    /// Returns the Biome options, or `None` when no option survived
+    /// deserialization.
+    ///
+    /// `None` covers both a configuration that relies on ESLint's defaults and
+    /// one whose options were rejected as malformed. Both leave Biome on its
+    /// own defaults, which match ESLint's.
+    pub(crate) fn into_biome_options(self) -> Option<NoExcessiveCyclomaticComplexityOptions> {
+        let options = NoExcessiveCyclomaticComplexityOptions {
+            // A maximum above `u32::MAX` names a threshold no scope can reach,
+            // so saturating preserves that "never report" intent. Narrowing on
+            // deserialization instead would drop the maximum and leave the rule
+            // on Biome's default of 20, tightening a threshold the user raised.
+            max_allowed_complexity: self.max.map(|max| u32::try_from(max).unwrap_or(u32::MAX)),
             variant: self.variant.map(Into::into),
         };
 
@@ -696,16 +703,27 @@ impl Deserializable for ComplexityOptions {
 
 #[derive(Debug, Default, Deserializable)]
 pub(crate) struct ComplexityObjectOptions {
-    max: Option<u32>,
+    max: Option<u64>,
     /// Deprecated spelling of `max` that ESLint still accepts.
-    maximum: Option<u32>,
+    maximum: Option<u64>,
     variant: Option<ComplexityVariant>,
 }
 
 impl From<ComplexityObjectOptions> for ComplexityOptions {
     fn from(value: ComplexityObjectOptions) -> Self {
         Self {
-            max: value.max.or(value.maximum),
+            // ESLint resolves the threshold as `option.maximum || option.max`,
+            // so the deprecated spelling wins when a configuration sets both,
+            // except at zero: `0` is falsy, so it yields to `max` instead.
+            //
+            // When zero is the only spelling given, ESLint resolves the
+            // threshold to `undefined` and reports nothing. Biome instead
+            // reserves that fallback for an absent option and honors an
+            // explicit value, so a lone zero is kept as the threshold it names.
+            max: match (value.maximum, value.max) {
+                (Some(0), Some(max)) => Some(max),
+                (maximum, max) => maximum.or(max),
+            },
             variant: value.variant,
         }
     }

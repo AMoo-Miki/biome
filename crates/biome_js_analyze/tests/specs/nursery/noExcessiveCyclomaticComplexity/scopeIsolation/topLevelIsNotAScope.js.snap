@@ -1,0 +1,61 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: topLevelIsNotAScope.js
+---
+# Input
+```js
+// Only functions, method-like members, class field initializers, and class
+// static blocks open a scope. Top-level code is never scored, so the branches
+// below contribute nothing and the only diagnostic comes from the function.
+//
+// Every other fixture asserts this by omission, which cannot fail: adding the
+// module root to the scope predicate would make top-level branches reportable
+// and no existing snapshot would notice. Here it would add an entry.
+
+if (a) {
+}
+
+switch (b) {
+	case 1:
+		break;
+	default:
+		break;
+}
+
+c || d;
+
+for (const item of items) {
+	while (item) {
+	}
+}
+
+try {
+} catch {
+}
+
+// The lone scope, at a complexity of 1, which proves the rule is enabled and
+// the absence of the diagnostics above is a real result.
+function onlyScope() {}
+
+```
+
+# Diagnostics
+```
+topLevelIsNotAScope.js:32:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    30 │ // The lone scope, at a complexity of 1, which proves the rule is enabled and
+    31 │ // the absence of the diagnostics above is a real result.
+  > 32 │ function onlyScope() {}
+       │          ^^^^^^^^^
+    33 │ 
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```

@@ -1,0 +1,19 @@
+{
+  "biome": {
+    "linter": {
+      "rules": {
+        "nursery": {
+          "noExcessiveCyclomaticComplexity": {
+            "level": "error",
+            "options": { "maxAllowedComplexity": 3 }
+          }
+        }
+      }
+    }
+  },
+  "eslint": {
+    "rules": {
+      "complexity": ["warn", { "max": 9 }]
+    }
+  }
+}

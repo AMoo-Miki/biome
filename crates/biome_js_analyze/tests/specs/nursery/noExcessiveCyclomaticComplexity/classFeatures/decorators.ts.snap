@@ -1,0 +1,90 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: decorators.ts
+---
+# Input
+```ts
+// A decorator is evaluated where the class is defined, not when the member it
+// decorates runs, so its branches are scored with the enclosing scope rather
+// than with the member.
+//
+// This fixture pins the split in both directions at once, which is what makes
+// it able to catch an inverted boundary. `enclosing` must collect the branches
+// from both decorators, `method` must stay at 1, and the field initializer must
+// collect only its own branch. Moving a decorator's branches into its member
+// would lower `enclosing` and raise `method`, changing two entries here.
+
+function enclosing() {
+	class Decorated {
+		@deco(a || b)
+		method() {}
+
+		@deco(c || d)
+		field = e || f;
+	}
+}
+
+```
+
+# Diagnostics
+```
+decorators.ts:11:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 3 detected (max: 0).
+  
+     9 │ // would lower `enclosing` and raise `method`, changing two entries here.
+    10 │ 
+  > 11 │ function enclosing() {
+       │          ^^^^^^^^^
+    12 │ 	class Decorated {
+    13 │ 		@deco(a || b)
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+decorators.ts:14:3 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    12 │ 	class Decorated {
+    13 │ 		@deco(a || b)
+  > 14 │ 		method() {}
+       │ 		^^^^^^
+    15 │ 
+    16 │ 		@deco(c || d)
+  
+  i Each independent path through this method has to be understood and tested separately.
+  
+  i Reduce the number of branches in this method, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+decorators.ts:17:3 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 0).
+  
+    16 │ 		@deco(c || d)
+  > 17 │ 		field = e || f;
+       │ 		^^^^^
+    18 │ 	}
+    19 │ }
+  
+  i Each independent path through this class field initializer has to be understood and tested separately.
+  
+  i Reduce the number of branches in this class field initializer, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```

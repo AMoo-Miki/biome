@@ -1,0 +1,8 @@
+{
+  "biome": {},
+  "eslint": {
+    "rules": {
+      "complexity": ["error", { "max": 10, "maximum": 0 }]
+    }
+  }
+}

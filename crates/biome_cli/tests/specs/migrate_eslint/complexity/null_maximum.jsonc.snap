@@ -1,0 +1,31 @@
+---
+source: crates/biome_cli/src/execute/migrate/eslint_to_biome.rs
+expression: null_maximum.jsonc
+---
+## ESLint Config
+
+```json
+{ "rules": { "complexity": ["error", { "max": null }] } }
+
+```
+
+## Biome Config Before Migration
+
+```json
+{}
+
+```
+
+## Biome Config After Migration
+
+```json
+{
+	"linter": {
+		"rules": {
+			"preset": "none",
+			"nursery": { "noExcessiveCyclomaticComplexity": "error" }
+		}
+	}
+}
+
+```

@@ -1774,12 +1774,12 @@
 			"description": "Selects how a `switch` statement contributes to cyclomatic complexity.",
 			"oneOf": [
 				{
-					"description": "McCabe cyclomatic complexity: every `case` clause other than `default`\nadds one, so a `switch` costs as much as the branches it contains.",
+					"description": "McCabe-style cyclomatic complexity: every `case` clause other than\n`default` adds one, matching ESLint's `\"classic\"` variant.",
 					"type": "string",
 					"const": "classic"
 				},
 				{
-					"description": "A `switch` statement adds one no matter how many `case` clauses it has.",
+					"description": "The whole `switch` adds one, matching ESLint's `\"modified\"` variant.\nThis counts fewer branches for a large `switch` than classic scoring.",
 					"type": "string",
 					"const": "modified"
 				}

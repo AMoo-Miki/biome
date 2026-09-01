@@ -41,10 +41,11 @@ impl NoExcessiveCyclomaticComplexityOptions {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum CyclomaticComplexityVariant {
-    /// McCabe cyclomatic complexity: every `case` clause other than `default`
-    /// adds one, so a `switch` costs as much as the branches it contains.
+    /// McCabe-style cyclomatic complexity: every `case` clause other than
+    /// `default` adds one, matching ESLint's `"classic"` variant.
     #[default]
     Classic,
-    /// A `switch` statement adds one no matter how many `case` clauses it has.
+    /// The whole `switch` adds one, matching ESLint's `"modified"` variant.
+    /// This counts fewer branches for a large `switch` than classic scoring.
     Modified,
 }

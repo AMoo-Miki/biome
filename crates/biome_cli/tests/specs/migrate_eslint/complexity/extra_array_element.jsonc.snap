@@ -1,11 +1,11 @@
 ---
 source: crates/biome_cli/src/execute/migrate/eslint_to_biome.rs
-expression: eslint_default_maximum.jsonc
+expression: extra_array_element.jsonc
 ---
 ## ESLint Config
 
 ```json
-{ "rules": { "complexity": ["error", 20] } }
+{ "rules": { "complexity": ["error", 5, 6] } }
 
 ```
 
@@ -23,12 +23,7 @@ expression: eslint_default_maximum.jsonc
 	"linter": {
 		"rules": {
 			"preset": "none",
-			"nursery": {
-				"noExcessiveCyclomaticComplexity": {
-					"level": "error",
-					"options": { "maxAllowedComplexity": 20 }
-				}
-			}
+			"nursery": { "noExcessiveCyclomaticComplexity": "error" }
 		}
 	}
 }

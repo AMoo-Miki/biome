@@ -1,0 +1,100 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: accessorFields.js
+---
+# Input
+```js
+// The initializer of an `accessor` field is scored as its own scope, exactly
+// like an ordinary field initializer, because both run while an instance is
+// constructed.
+//
+// Do not "fix" this to match ESLint or Oxlint. Neither of them opens a scope
+// here: ESLint keys its field-initializer code path on the `PropertyDefinition`
+// node and never learned about `AccessorProperty`, and Oxlint inherits that
+// through the same node distinction. The effect is that both charge these
+// branches to whatever code lexically encloses the class, which attributes
+// construction-time paths to a function that may never run them. Biome scores
+// the initializer separately instead, which is what the cyclomatic measure
+// asks for: each component is scored on its own.
+//
+// `enclosing` is the discriminating case. It stays at 1 here because the
+// initializer is pruned from it; under ESLint's and Oxlint's attribution it
+// would score 2 and the accessor initializer would not be reported at all.
+
+class Ordinary {
+	field = a || b;
+}
+
+class WithAccessor {
+	accessor field = a || b;
+}
+
+function enclosing() {
+	class Nested {
+		accessor field = a || b;
+	}
+}
+
+```
+
+# Diagnostics
+```
+accessorFields.js:19:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 1).
+  
+    18 │ class Ordinary {
+  > 19 │ 	field = a || b;
+       │ 	^^^^^
+    20 │ }
+    21 │ 
+  
+  i Each independent path through this class field initializer has to be understood and tested separately.
+  
+  i Reduce the number of branches in this class field initializer, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+accessorFields.js:23:11 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 1).
+  
+    22 │ class WithAccessor {
+  > 23 │ 	accessor field = a || b;
+       │ 	         ^^^^^
+    24 │ }
+    25 │ 
+  
+  i Each independent path through this class field initializer has to be understood and tested separately.
+  
+  i Reduce the number of branches in this class field initializer, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+accessorFields.js:28:12 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 1).
+  
+    26 │ function enclosing() {
+    27 │ 	class Nested {
+  > 28 │ 		accessor field = a || b;
+       │ 		         ^^^^^
+    29 │ 	}
+    30 │ }
+  
+  i Each independent path through this class field initializer has to be understood and tested separately.
+  
+  i Reduce the number of branches in this class field initializer, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```

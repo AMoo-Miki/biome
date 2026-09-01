@@ -1,6 +1,6 @@
 ---
 source: crates/biome_js_analyze/tests/spec_tests.rs
-expression: assignmentTargetDefaultsScoreOne.jsonc
+expression: assignmentTargetDefaults.jsonc
 ---
 # Input
 ```cjs
@@ -9,9 +9,9 @@ function a(x, y) { ({ y = 1 } = x); }
 
 # Diagnostics
 ```
-assignmentTargetDefaultsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━
+assignmentTargetDefaults.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━
 
-  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  i Excessive cyclomatic complexity of 2 detected (max: 0).
   
   > 1 │ function a(x, y) { ({ y = 1 } = x); }
       │          ^
@@ -32,9 +32,9 @@ function a(x, y) { ({ z: y = 1 } = x); }
 
 # Diagnostics
 ```
-assignmentTargetDefaultsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━
+assignmentTargetDefaults.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━
 
-  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  i Excessive cyclomatic complexity of 2 detected (max: 0).
   
   > 1 │ function a(x, y) { ({ z: y = 1 } = x); }
       │          ^
@@ -55,9 +55,9 @@ function a(x, y) { [y = 1] = x; }
 
 # Diagnostics
 ```
-assignmentTargetDefaultsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━
+assignmentTargetDefaults.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━
 
-  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  i Excessive cyclomatic complexity of 2 detected (max: 0).
   
   > 1 │ function a(x, y) { [y = 1] = x; }
       │          ^
@@ -78,7 +78,7 @@ function a(x, y) { y = 1; }
 
 # Diagnostics
 ```
-assignmentTargetDefaultsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━
+assignmentTargetDefaults.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━
 
   i Excessive cyclomatic complexity of 1 detected (max: 0).
   
