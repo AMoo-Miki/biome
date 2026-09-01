@@ -1,0 +1,440 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: freeConstructsScoreOne.jsonc
+---
+# Input
+```cjs
+function a(x) { try { x(); } finally {} }
+```
+
+# Diagnostics
+```
+freeConstructsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+  > 1 │ function a(x) { try { x(); } finally {} }
+      │          ^
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+# Input
+```cjs
+function a(x) { return x; }
+```
+
+# Diagnostics
+```
+freeConstructsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+  > 1 │ function a(x) { return x; }
+      │          ^
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+# Input
+```cjs
+function a(x) { throw x; }
+```
+
+# Diagnostics
+```
+freeConstructsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+  > 1 │ function a(x) { throw x; }
+      │          ^
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+# Input
+```cjs
+function a(x) { label: { break label; } }
+```
+
+# Diagnostics
+```
+freeConstructsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+  > 1 │ function a(x) { label: { break label; } }
+      │          ^
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+# Input
+```cjs
+function a(x) { x(); }
+```
+
+# Diagnostics
+```
+freeConstructsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+  > 1 │ function a(x) { x(); }
+      │          ^
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+# Input
+```cjs
+function a(x) { return a(x); }
+```
+
+# Diagnostics
+```
+freeConstructsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+  > 1 │ function a(x) { return a(x); }
+      │          ^
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+# Input
+```cjs
+function a(x) { x = 1; }
+```
+
+# Diagnostics
+```
+freeConstructsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+  > 1 │ function a(x) { x = 1; }
+      │          ^
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+# Input
+```cjs
+function a(x) { x += 1; x -= 2; x *= 3; x /= 4; }
+```
+
+# Diagnostics
+```
+freeConstructsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+  > 1 │ function a(x) { x += 1; x -= 2; x *= 3; x /= 4; }
+      │          ^
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+# Input
+```cjs
+function a(x) { x |= 1; x &= 2; x ^= 3; x >>= 4; x >>>= 5; x <<= 6; }
+```
+
+# Diagnostics
+```
+freeConstructsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+  > 1 │ function a(x) { x |= 1; x &= 2; x ^= 3; x >>= 4; x >>>= 5; x <<= 6; }
+      │          ^
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+# Input
+```cjs
+function a(x) { return x + 1 - 2 * 3 / 4 % 5 ** 6; }
+```
+
+# Diagnostics
+```
+freeConstructsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+  > 1 │ function a(x) { return x + 1 - 2 * 3 / 4 % 5 ** 6; }
+      │          ^
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+# Input
+```cjs
+function a(x) { return x === 1; }
+```
+
+# Diagnostics
+```
+freeConstructsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+  > 1 │ function a(x) { return x === 1; }
+      │          ^
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+# Input
+```cjs
+function a(x) { return x !== 1; }
+```
+
+# Diagnostics
+```
+freeConstructsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+  > 1 │ function a(x) { return x !== 1; }
+      │          ^
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+# Input
+```cjs
+function a(x) { return x < 1; }
+```
+
+# Diagnostics
+```
+freeConstructsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+  > 1 │ function a(x) { return x < 1; }
+      │          ^
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+# Input
+```cjs
+function a(x) { return x >= 1; }
+```
+
+# Diagnostics
+```
+freeConstructsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+  > 1 │ function a(x) { return x >= 1; }
+      │          ^
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+# Input
+```cjs
+function a(x) { return !x; }
+```
+
+# Diagnostics
+```
+freeConstructsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+  > 1 │ function a(x) { return !x; }
+      │          ^
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+# Input
+```cjs
+function a(x) { switch (x) { default: break; } }
+```
+
+# Diagnostics
+```
+freeConstructsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+  > 1 │ function a(x) { switch (x) { default: break; } }
+      │          ^
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+# Input
+```cjs
+function a(x) { { let y = 1; { let z = 2; } } }
+```
+
+# Diagnostics
+```
+freeConstructsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+  > 1 │ function a(x) { { let y = 1; { let z = 2; } } }
+      │          ^
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+# Input
+```cjs
+function a(x) { with (x) {} }
+```
+
+# Diagnostics
+```
+freeConstructsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+  > 1 │ function a(x) { with (x) {} }
+      │          ^
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+# Input
+```cjs
+function a(x) { debugger; }
+```
+
+# Diagnostics
+```
+freeConstructsScoreOne.jsonc:1:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+  > 1 │ function a(x) { debugger; }
+      │          ^
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```

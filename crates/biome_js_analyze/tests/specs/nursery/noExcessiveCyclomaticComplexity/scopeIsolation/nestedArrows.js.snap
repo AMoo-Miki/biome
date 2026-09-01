@@ -1,0 +1,242 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: nestedArrows.js
+---
+# Input
+```js
+// A maximum of zero reports every scope, so the diagnostics state each scope's
+// exact score.
+
+// `outer` scores one; each arrow scores two.
+function outer(a, b) {
+	const first = () => a || b;
+	const second = () => a && b;
+	return [first, second];
+}
+
+// An arrow nested in an arrow: the outer arrow scores one, the inner two.
+const curried = (a) => (b) => a ?? b;
+
+// A concise arrow body that is itself a logical expression is scored with the
+// arrow, not with the scope that holds it.
+function host(a, b) {
+	return [1, 2].map((value) => value && a && b);
+}
+
+// Deeply nested arrows stay independent of one another.
+const nested = (a) => {
+	const middle = (b) => {
+		const inner = (c) => a || b || c;
+		return inner;
+	};
+	return middle;
+};
+
+```
+
+# Diagnostics
+```
+nestedArrows.js:5:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    4 │ // `outer` scores one; each arrow scores two.
+  > 5 │ function outer(a, b) {
+      │          ^^^^^
+    6 │ 	const first = () => a || b;
+    7 │ 	const second = () => a && b;
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+nestedArrows.js:6:19 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 0).
+  
+    4 │ // `outer` scores one; each arrow scores two.
+    5 │ function outer(a, b) {
+  > 6 │ 	const first = () => a || b;
+      │ 	                 ^^
+    7 │ 	const second = () => a && b;
+    8 │ 	return [first, second];
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+nestedArrows.js:7:20 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 0).
+  
+    5 │ function outer(a, b) {
+    6 │ 	const first = () => a || b;
+  > 7 │ 	const second = () => a && b;
+      │ 	                  ^^
+    8 │ 	return [first, second];
+    9 │ }
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+nestedArrows.js:12:21 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    11 │ // An arrow nested in an arrow: the outer arrow scores one, the inner two.
+  > 12 │ const curried = (a) => (b) => a ?? b;
+       │                     ^^
+    13 │ 
+    14 │ // A concise arrow body that is itself a logical expression is scored with the
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+nestedArrows.js:12:28 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 0).
+  
+    11 │ // An arrow nested in an arrow: the outer arrow scores one, the inner two.
+  > 12 │ const curried = (a) => (b) => a ?? b;
+       │                            ^^
+    13 │ 
+    14 │ // A concise arrow body that is itself a logical expression is scored with the
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+nestedArrows.js:16:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    14 │ // A concise arrow body that is itself a logical expression is scored with the
+    15 │ // arrow, not with the scope that holds it.
+  > 16 │ function host(a, b) {
+       │          ^^^^
+    17 │ 	return [1, 2].map((value) => value && a && b);
+    18 │ }
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+nestedArrows.js:17:28 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 3 detected (max: 0).
+  
+    15 │ // arrow, not with the scope that holds it.
+    16 │ function host(a, b) {
+  > 17 │ 	return [1, 2].map((value) => value && a && b);
+       │ 	                          ^^
+    18 │ }
+    19 │ 
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+nestedArrows.js:21:20 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    20 │ // Deeply nested arrows stay independent of one another.
+  > 21 │ const nested = (a) => {
+       │                    ^^
+    22 │ 	const middle = (b) => {
+    23 │ 		const inner = (c) => a || b || c;
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+nestedArrows.js:22:21 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    20 │ // Deeply nested arrows stay independent of one another.
+    21 │ const nested = (a) => {
+  > 22 │ 	const middle = (b) => {
+       │ 	                   ^^
+    23 │ 		const inner = (c) => a || b || c;
+    24 │ 		return inner;
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+nestedArrows.js:23:21 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 3 detected (max: 0).
+  
+    21 │ const nested = (a) => {
+    22 │ 	const middle = (b) => {
+  > 23 │ 		const inner = (c) => a || b || c;
+       │ 		                  ^^
+    24 │ 		return inner;
+    25 │ 	};
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```

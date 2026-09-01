@@ -1,0 +1,47 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: nestedDecisions.js
+---
+# Input
+```js
+// Five nested decisions score six, exactly like the five sequential decisions
+// in `sequentialDecisions.js`. Depth carries no penalty of its own, so this is
+// six rather than the sixteen a depth-weighted metric would produce.
+function nested(a, b, c, d, e) {
+	if (a) {
+		if (b) {
+			if (c) {
+				if (d) {
+					if (e) {
+						return 5;
+					}
+				}
+			}
+		}
+	}
+	return 6;
+}
+
+```
+
+# Diagnostics
+```
+nestedDecisions.js:4:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 6 detected (max: 5).
+  
+    2 │ // in `sequentialDecisions.js`. Depth carries no penalty of its own, so this is
+    3 │ // six rather than the sixteen a depth-weighted metric would produce.
+  > 4 │ function nested(a, b, c, d, e) {
+      │          ^^^^^^
+    5 │ 	if (a) {
+    6 │ 		if (b) {
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```

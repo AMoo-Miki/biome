@@ -1,0 +1,32 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: unknownVariant.js
+---
+# Input
+```js
+function twoPaths(a) {
+	return a || 1;
+}
+
+```
+
+# Diagnostics
+```
+unknownVariant.options:9:18 deserialize ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Found an unknown value `cognitive`.
+  
+     7 │ 					"options": {
+     8 │ 						"maxAllowedComplexity": 1,
+   > 9 │ 						"variant": "cognitive"
+       │ 						           ^^^^^^^^^^^
+    10 │ 					}
+    11 │ 				}
+  
+  i Accepted values:
+  
+  - classic
+  - modified
+  
+
+```

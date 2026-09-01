@@ -1,0 +1,36 @@
+// Every snippet holds exactly one branching construct, so against a maximum of
+// one each diagnostic must report a complexity of two. That proves the
+// construct adds exactly one path rather than zero or several.
+[
+	// Statements
+	"function a(x) { if (x) {} }",
+	"function a(x) { for (let i = 0; i < x; i++) {} }",
+	"function a(x) { for (const k in x) {} }",
+	"function a(x) { for (const v of x) {} }",
+	"function a(x) { while (x) {} }",
+	"function a(x) { do {} while (x); }",
+	"function a(x) { try { x(); } catch (e) {} }",
+	"function a(x) { switch (x) { case 1: break; } }",
+
+	// Expressions
+	"function a(x) { return x ? 1 : 2; }",
+	"function a(x, y) { return x && y; }",
+	"function a(x, y) { return x || y; }",
+	"function a(x, y) { return x ?? y; }",
+
+	// Logical assignments
+	"function a(x, y) { x &&= y; }",
+	"function a(x, y) { x ||= y; }",
+	"function a(x, y) { x ??= y; }",
+
+	// Optional chain links
+	"function a(x) { return x?.y; }",
+	"function a(x) { return x?.[0]; }",
+	"function a(x) { return x?.(); }",
+
+	// Defaults in binding patterns
+	"function a(x = 1) {}",
+	"function a(x) { const [y = 1] = x; }",
+	"function a(x) { const { y = 1 } = x; }",
+	"function a(x) { const { y: z = 1 } = x; }"
+]

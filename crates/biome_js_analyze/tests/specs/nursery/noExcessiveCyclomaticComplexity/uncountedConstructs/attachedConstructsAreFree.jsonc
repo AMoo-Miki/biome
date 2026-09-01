@@ -1,0 +1,20 @@
+// These constructs cannot appear on their own, so each snippet pairs one free
+// construct with exactly one branching construct. Against a maximum of one
+// every diagnostic must report a complexity of two: the branch is counted and
+// the construct attached to it is not.
+[
+	// `else` and `else` holding a block
+	"function a(x) { if (x) {} else {} }",
+	"function a(x) { if (x) {} else { x(); } }",
+
+	// `finally` next to a counted `catch`
+	"function a(x) { try { x(); } catch (e) {} finally {} }",
+
+	// `default` next to a counted `case`
+	"function a(x) { switch (x) { case 1: break; default: break; } }",
+
+	// Labeled jumps out of a counted loop
+	"function a(x) { outer: for (;;) { break outer; } }",
+	"function a(x) { outer: for (;;) { continue outer; } }",
+	"function a(x) { outer: while (x) { break outer; } }"
+]

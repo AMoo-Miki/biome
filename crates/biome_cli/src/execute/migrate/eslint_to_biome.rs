@@ -681,6 +681,28 @@ fn migrate_eslint_rule(
                 }
             }
         }
+        eslint_eslint::Rule::Complexity(conf) => {
+            if migrate_eslint_any_rule(rules, &name, conf.severity(), opts, results) {
+                let severity = conf.severity();
+                // ESLint and Biome share the same default maximum, so a
+                // configuration that relies on it is already fully migrated by
+                // the severity that `migrate_eslint_any_rule` set.
+                if let eslint_eslint::RuleConf::Option(_, rule_options) = conf
+                    && let Some(rule_options) = rule_options.into_biome_options()
+                {
+                    let group = rules.nursery.get_or_insert_with(Default::default);
+                    if let SeverityOrGroup::Group(group) = group {
+                        group.no_excessive_cyclomatic_complexity =
+                            Some(biome_config::RuleConfiguration::WithOptions(
+                                biome_config::RuleWithOptions {
+                                    level: severity.into(),
+                                    options: rule_options,
+                                },
+                            ));
+                    }
+                }
+            }
+        }
         eslint_eslint::Rule::MaxNestedCallbacks(conf) => {
             if migrate_eslint_any_rule(rules, &name, conf.severity(), opts, results) {
                 let group = rules.nursery.get_or_insert_with(Default::default);
@@ -986,6 +1008,9 @@ fn to_biome_includes(
 mod tests {
     use super::*;
     use biome_configuration::OverrideGlobs;
+    use biome_deserialize::json::deserialize_from_json_str;
+    use biome_json_parser::JsonParserOptions;
+    use biome_rule_options::no_excessive_cyclomatic_complexity::NoExcessiveCyclomaticComplexityOptions;
     use camino::Utf8Path;
     use eslint_eslint::*;
     use std::borrow::Cow;
@@ -1252,6 +1277,121 @@ mod tests {
         assert_eq!(
             unsupported_rule_reason(&EslintRuleName::from_str("eol-last")),
             UnsupportedRuleReason::FormatterCovers
+        );
+    }
+
+    /// Migrates an ESLint configuration holding only the `complexity` rule and
+    /// returns the `noExcessiveCyclomaticComplexity` configuration it produced.
+    fn migrate_complexity_rule(
+        eslint_rule_config: &str,
+        options: MigrationOptions,
+    ) -> Option<biome_config::RuleConfiguration<NoExcessiveCyclomaticComplexityOptions>> {
+        let eslint_config = format!(r#"{{ "rules": {{ "complexity": {eslint_rule_config} }} }}"#);
+        let (eslint_config, diagnostics) = deserialize_from_json_str::<LegacyConfigData>(
+            &eslint_config,
+            JsonParserOptions::default(),
+            "",
+        )
+        .consume();
+        assert!(
+            diagnostics.is_empty(),
+            "unexpected diagnostics: {diagnostics:#?}"
+        );
+
+        let (biome_config, _) = merge_biome_config_with_eslint(
+            biome_config::Configuration::default(),
+            AnyConfigData::Legacy(eslint_config.expect("ESLint config should deserialize")),
+            &options,
+        );
+
+        biome_config
+            .linter?
+            .rules?
+            .nursery?
+            .unwrap_group()
+            .no_excessive_cyclomatic_complexity
+    }
+
+    /// Returns the messages of the diagnostics produced by deserializing an
+    /// ESLint configuration holding only the `complexity` rule.
+    fn complexity_rule_diagnostics(eslint_rule_config: &str) -> Vec<String> {
+        let eslint_config = format!(r#"{{ "rules": {{ "complexity": {eslint_rule_config} }} }}"#);
+        deserialize_from_json_str::<LegacyConfigData>(
+            &eslint_config,
+            JsonParserOptions::default(),
+            "",
+        )
+        .into_diagnostics()
+        .iter()
+        .map(biome_diagnostics::print_diagnostic_to_string)
+        .collect()
+    }
+
+    /// The rule lives in the nursery group, so migrating it takes an explicit
+    /// opt-in and the rule is reported as skipped otherwise.
+    #[test]
+    fn complexity_needs_the_nursery_opt_in() {
+        assert!(
+            migrate_complexity_rule(
+                r#"["error", 5]"#,
+                MigrationOptions {
+                    include_inspired: true,
+                    include_nursery: false,
+                },
+            )
+            .is_none(),
+            "the nursery rule should not be migrated without the nursery opt-in"
+        );
+
+        assert!(
+            migrate_complexity_rule(
+                r#"["error", 5]"#,
+                MigrationOptions {
+                    include_inspired: false,
+                    include_nursery: true,
+                },
+            )
+            .is_some(),
+            "the nursery opt-in alone should migrate the rule"
+        );
+    }
+
+    /// A maximum that ESLint would reject must be reported rather than silently
+    /// replaced by a default, which would change what the migrated rule reports.
+    #[test]
+    fn complexity_rejects_a_non_numeric_maximum() {
+        let diagnostics = complexity_rule_diagnostics(r#"["error", { "max": "five" }]"#);
+        assert_eq!(diagnostics.len(), 1, "{diagnostics:#?}");
+        assert!(
+            diagnostics[0]
+                .contains("max has an incorrect type, expected a number, but received a string"),
+            "{diagnostics:#?}"
+        );
+    }
+
+    #[test]
+    fn complexity_rejects_an_unknown_variant() {
+        let diagnostics =
+            complexity_rule_diagnostics(r#"["error", { "max": 5, "variant": "cognitive" }]"#);
+        assert_eq!(diagnostics.len(), 1, "{diagnostics:#?}");
+        assert!(
+            diagnostics[0].contains("Found an unknown value `cognitive`"),
+            "{diagnostics:#?}"
+        );
+        assert!(
+            diagnostics[0].contains("classic") && diagnostics[0].contains("modified"),
+            "the diagnostic should list the accepted variants: {diagnostics:#?}"
+        );
+    }
+
+    #[test]
+    fn complexity_rejects_an_unknown_option() {
+        let diagnostics =
+            complexity_rule_diagnostics(r#"["error", { "max": 5, "someFutureOption": true }]"#);
+        assert_eq!(diagnostics.len(), 1, "{diagnostics:#?}");
+        assert!(
+            diagnostics[0].contains("Found an unknown key `someFutureOption`"),
+            "{diagnostics:#?}"
         );
     }
 }

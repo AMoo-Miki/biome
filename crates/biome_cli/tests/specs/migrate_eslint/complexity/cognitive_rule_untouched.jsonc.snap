@@ -1,0 +1,53 @@
+---
+source: crates/biome_cli/src/execute/migrate/eslint_to_biome.rs
+expression: cognitive_rule_untouched.jsonc
+---
+## ESLint Config
+
+```json
+{ "rules": { "complexity": ["error", { "max": 5 }] } }
+
+```
+
+## Biome Config Before Migration
+
+```json
+{
+	"linter": {
+		"rules": {
+			"complexity": {
+				"noExcessiveCognitiveComplexity": {
+					"level": "warn",
+					"options": { "maxAllowedComplexity": 12 }
+				}
+			}
+		}
+	}
+}
+
+```
+
+## Biome Config After Migration
+
+```json
+{
+	"linter": {
+		"rules": {
+			"preset": "none",
+			"complexity": {
+				"noExcessiveCognitiveComplexity": {
+					"level": "warn",
+					"options": { "maxAllowedComplexity": 12 }
+				}
+			},
+			"nursery": {
+				"noExcessiveCyclomaticComplexity": {
+					"level": "error",
+					"options": { "maxAllowedComplexity": 5 }
+				}
+			}
+		}
+	}
+}
+
+```

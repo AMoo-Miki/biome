@@ -2405,6 +2405,11 @@ See https://biomejs.dev/linter/rules/no-empty-object-keys
 	 */
 	noEmptyObjectKeys?: NoEmptyObjectKeysConfiguration;
 	/**
+	* Disallow scopes that exceed a given cyclomatic complexity.
+See https://biomejs.dev/linter/rules/no-excessive-cyclomatic-complexity 
+	 */
+	noExcessiveCyclomaticComplexity?: NoExcessiveCyclomaticComplexityConfiguration;
+	/**
 	* Enforce a maximum depth that callbacks can be nested.
 See https://biomejs.dev/linter/rules/no-excessive-nested-callbacks 
 	 */
@@ -4773,6 +4778,9 @@ export type NoDuplicateSelectorsConfiguration =
 export type NoEmptyObjectKeysConfiguration =
 	| RulePlainConfiguration
 	| RuleWithNoEmptyObjectKeysOptions;
+export type NoExcessiveCyclomaticComplexityConfiguration =
+	| RulePlainConfiguration
+	| RuleWithNoExcessiveCyclomaticComplexityOptions;
 export type NoExcessiveNestedCallbacksConfiguration =
 	| RulePlainConfiguration
 	| RuleWithNoExcessiveNestedCallbacksOptions;
@@ -6687,6 +6695,10 @@ export interface RuleWithNoEmptyObjectKeysOptions {
 	level: RulePlainConfiguration;
 	options?: NoEmptyObjectKeysOptions;
 }
+export interface RuleWithNoExcessiveCyclomaticComplexityOptions {
+	level: RulePlainConfiguration;
+	options?: NoExcessiveCyclomaticComplexityOptions;
+}
 export interface RuleWithNoExcessiveNestedCallbacksOptions {
 	level: RulePlainConfiguration;
 	options?: NoExcessiveNestedCallbacksOptions;
@@ -8551,6 +8563,16 @@ export interface NoDrizzleUpdateWithoutWhereOptions {
 export type NoDuplicateFieldDefinitionNamesOptions = {};
 export type NoDuplicateSelectorsOptions = {};
 export type NoEmptyObjectKeysOptions = {};
+export interface NoExcessiveCyclomaticComplexityOptions {
+	/**
+	 * The maximum cyclomatic complexity that is allowed.
+	 */
+	maxAllowedComplexity?: number;
+	/**
+	 * The cyclomatic complexity variant used to score `switch` statements.
+	 */
+	variant?: CyclomaticComplexityVariant;
+}
 export interface NoExcessiveNestedCallbacksOptions {
 	/**
 	 * Maximum callback nesting depth allowed (default: 5)
@@ -9561,6 +9583,10 @@ while for `useState()` it would be `[1]`.
 	 */
 	stableResult?: StableHookResult;
 }
+/**
+ * Selects how a `switch` statement contributes to cyclomatic complexity.
+ */
+export type CyclomaticComplexityVariant = "classic" | "modified";
 export interface RestrictedPropertyEntry {
 	/**
 	* Objects that are allowed when `property` is restricted globally.
@@ -10071,6 +10097,7 @@ export type Category =
 	| "lint/nursery/noDuplicateFieldDefinitionNames"
 	| "lint/nursery/noDuplicateSelectors"
 	| "lint/nursery/noEmptyObjectKeys"
+	| "lint/nursery/noExcessiveCyclomaticComplexity"
 	| "lint/nursery/noExcessiveNestedCallbacks"
 	| "lint/nursery/noExcessiveSelectorClasses"
 	| "lint/nursery/noExtendNative"

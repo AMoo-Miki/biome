@@ -1,0 +1,94 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: typedComponent.tsx
+---
+# Input
+```tsx
+// TSX, where a generic arrow needs the trailing comma and JSX and type syntax
+// appear together.
+interface Props {
+	user?: { name?: string };
+	isLoading: boolean;
+}
+
+export function Component({ user, isLoading }: Props) {
+	return <div>{isLoading ? <Spinner /> : user?.name || "anonymous"}</div>;
+}
+
+export const Generic = <T,>({ items }: { items: T[] }) => (
+	<ul>{items?.length ? items.map((item) => <li />) : null}</ul>
+);
+
+export class ClassComponent {
+	props: Props = { isLoading: false };
+
+	render(): JSX.Element {
+		return <div>{this.props.user?.name ?? "anonymous"}</div>;
+	}
+}
+
+```
+
+# Diagnostics
+```
+typedComponent.tsx:8:17 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 4 detected (max: 1).
+  
+     6 │ }
+     7 │ 
+   > 8 │ export function Component({ user, isLoading }: Props) {
+       │                 ^^^^^^^^^
+     9 │ 	return <div>{isLoading ? <Spinner /> : user?.name || "anonymous"}</div>;
+    10 │ }
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+typedComponent.tsx:12:56 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 3 detected (max: 1).
+  
+    10 │ }
+    11 │ 
+  > 12 │ export const Generic = <T,>({ items }: { items: T[] }) => (
+       │                                                        ^^
+    13 │ 	<ul>{items?.length ? items.map((item) => <li />) : null}</ul>
+    14 │ );
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+typedComponent.tsx:19:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 3 detected (max: 1).
+  
+    17 │ 	props: Props = { isLoading: false };
+    18 │ 
+  > 19 │ 	render(): JSX.Element {
+       │ 	^^^^^^
+    20 │ 		return <div>{this.props.user?.name ?? "anonymous"}</div>;
+    21 │ 	}
+  
+  i Each independent path through this method has to be understood and tested separately.
+  
+  i Reduce the number of branches in this method, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```

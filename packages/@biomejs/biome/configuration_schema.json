@@ -1770,6 +1770,21 @@
 			},
 			"additionalProperties": false
 		},
+		"CyclomaticComplexityVariant": {
+			"description": "Selects how a `switch` statement contributes to cyclomatic complexity.",
+			"oneOf": [
+				{
+					"description": "McCabe cyclomatic complexity: every `case` clause other than `default`\nadds one, so a `switch` costs as much as the branches it contains.",
+					"type": "string",
+					"const": "classic"
+				},
+				{
+					"description": "A `switch` statement adds one no matter how many `case` clauses it has.",
+					"type": "string",
+					"const": "modified"
+				}
+			]
+		},
 		"DeclarationStyle": {
 			"oneOf": [
 				{
@@ -4019,6 +4034,31 @@
 					"format": "uint8",
 					"maximum": 255,
 					"minimum": 1
+				}
+			},
+			"additionalProperties": false
+		},
+		"NoExcessiveCyclomaticComplexityConfiguration": {
+			"oneOf": [
+				{ "$ref": "#/$defs/RulePlainConfiguration" },
+				{ "$ref": "#/$defs/RuleWithNoExcessiveCyclomaticComplexityOptions" }
+			]
+		},
+		"NoExcessiveCyclomaticComplexityOptions": {
+			"type": "object",
+			"properties": {
+				"maxAllowedComplexity": {
+					"description": "The maximum cyclomatic complexity that is allowed.",
+					"type": ["integer", "null"],
+					"format": "uint32",
+					"minimum": 0
+				},
+				"variant": {
+					"description": "The cyclomatic complexity variant used to score `switch` statements.",
+					"anyOf": [
+						{ "$ref": "#/$defs/CyclomaticComplexityVariant" },
+						{ "type": "null" }
+					]
 				}
 			},
 			"additionalProperties": false
@@ -6844,6 +6884,13 @@
 						{ "type": "null" }
 					]
 				},
+				"noExcessiveCyclomaticComplexity": {
+					"description": "Disallow scopes that exceed a given cyclomatic complexity.\nSee https://biomejs.dev/linter/rules/no-excessive-cyclomatic-complexity",
+					"anyOf": [
+						{ "$ref": "#/$defs/NoExcessiveCyclomaticComplexityConfiguration" },
+						{ "type": "null" }
+					]
+				},
 				"noExcessiveNestedCallbacks": {
 					"description": "Enforce a maximum depth that callbacks can be nested.\nSee https://biomejs.dev/linter/rules/no-excessive-nested-callbacks",
 					"anyOf": [
@@ -9054,6 +9101,15 @@
 			"properties": {
 				"level": { "$ref": "#/$defs/RulePlainConfiguration" },
 				"options": { "$ref": "#/$defs/NoExcessiveCognitiveComplexityOptions" }
+			},
+			"additionalProperties": false,
+			"required": ["level"]
+		},
+		"RuleWithNoExcessiveCyclomaticComplexityOptions": {
+			"type": "object",
+			"properties": {
+				"level": { "$ref": "#/$defs/RulePlainConfiguration" },
+				"options": { "$ref": "#/$defs/NoExcessiveCyclomaticComplexityOptions" }
 			},
 			"additionalProperties": false,
 			"required": ["level"]

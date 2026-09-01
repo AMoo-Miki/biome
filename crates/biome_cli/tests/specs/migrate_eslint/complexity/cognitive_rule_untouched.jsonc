@@ -1,0 +1,19 @@
+{
+  "biome": {
+    "linter": {
+      "rules": {
+        "complexity": {
+          "noExcessiveCognitiveComplexity": {
+            "level": "warn",
+            "options": { "maxAllowedComplexity": 12 }
+          }
+        }
+      }
+    }
+  },
+  "eslint": {
+    "rules": {
+      "complexity": ["error", { "max": 5 }]
+    }
+  }
+}

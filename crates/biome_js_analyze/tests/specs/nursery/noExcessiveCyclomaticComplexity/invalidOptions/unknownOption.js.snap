@@ -1,0 +1,32 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: unknownOption.js
+---
+# Input
+```js
+function twoPaths(a) {
+	return a || 1;
+}
+
+```
+
+# Diagnostics
+```
+unknownOption.options:9:7 deserialize ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Found an unknown key `max`.
+  
+     7 │ 					"options": {
+     8 │ 						"maxAllowedComplexity": 1,
+   > 9 │ 						"max": 1
+       │ 						^^^^^
+    10 │ 					}
+    11 │ 				}
+  
+  i Known keys:
+  
+  - maxAllowedComplexity
+  - variant
+  
+
+```

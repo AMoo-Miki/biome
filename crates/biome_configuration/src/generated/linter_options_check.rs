@@ -478,6 +478,7 @@ pub fn config_side_rule_options_types() -> Vec<(&'static str, &'static str, Type
         >(),
     ));
     result.push(("complexity", "noExcessiveCognitiveComplexity", TypeId::of::<biome_rule_options::no_excessive_cognitive_complexity::NoExcessiveCognitiveComplexityOptions>()));
+    result.push(("nursery", "noExcessiveCyclomaticComplexity", TypeId::of::<biome_rule_options::no_excessive_cyclomatic_complexity::NoExcessiveCyclomaticComplexityOptions>()));
     result.push(("style", "noExcessiveLinesPerFile", TypeId::of::<biome_rule_options::no_excessive_lines_per_file::NoExcessiveLinesPerFileOptions>()));
     result.push((
         "complexity",

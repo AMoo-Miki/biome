@@ -1,0 +1,26 @@
+// Each optional link in a chain is counted once, whether it is a static member
+// access, a computed member access, or a call. Non-optional links in the same
+// chain are free. Against a maximum of one the reported complexity is one plus
+// the number of `?.` tokens.
+[
+	// One link each.
+	"function a(x) { return x?.y; }",
+	"function a(x) { return x?.['y']; }",
+	"function a(x) { return x?.(); }",
+
+	// Two links each.
+	"function a(x) { return x?.y?.z; }",
+	"function a(x) { return x?.['y']?.['z']; }",
+	"function a(x) { return x?.y?.['z']; }",
+	"function a(x) { return x?.y?.(); }",
+
+	// A non-optional link between two optional links stays free.
+	"function a(x) { return x?.y.z?.w; }",
+
+	// Three links.
+	"function a(x) { return x?.y?.()?.(); }",
+	"function a(x) { return x?.y?.z?.w; }",
+
+	// An optional chain next to an unrelated logical expression.
+	"function a(x, y, z) { const w = x?.y; return y || z; }"
+]

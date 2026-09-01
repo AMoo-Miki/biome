@@ -1,0 +1,12 @@
+// A default in an assignment target is not a binding default, and ESLint's
+// `complexity` rule does not count it. Against a maximum of zero each snippet
+// therefore reports a complexity of one.
+//
+// Compare with `parameterAndDestructuringDefaults.jsonc`, where the same
+// defaults appear in binding patterns and are counted.
+[
+	"function a(x, y) { ({ y = 1 } = x); }",
+	"function a(x, y) { ({ z: y = 1 } = x); }",
+	"function a(x, y) { [y = 1] = x; }",
+	"function a(x, y) { y = 1; }"
+]

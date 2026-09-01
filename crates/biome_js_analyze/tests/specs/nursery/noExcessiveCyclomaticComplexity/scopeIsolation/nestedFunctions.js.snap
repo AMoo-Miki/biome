@@ -1,0 +1,188 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: nestedFunctions.js
+---
+# Input
+```js
+// A maximum of zero reports every scope, so the diagnostics state each scope's
+// exact score and prove that a nested body never reaches the scope around it.
+
+// `outer` scores one: the two branches belong to the nested functions.
+function outer(a, b) {
+	function first() {
+		return a || b;
+	}
+
+	const second = function () {
+		return a && b;
+	};
+
+	return [first, second];
+}
+
+// `host` scores two for its own branch only; the nested body scores three.
+function host(a, b, c) {
+	if (a) {
+		return function nested() {
+			return b || c || a;
+		};
+	}
+	return null;
+}
+
+// A method holding a nested function keeps the nested branches out of its score.
+const object = {
+	method(a, b) {
+		return function () {
+			return a ?? b;
+		};
+	},
+};
+
+```
+
+# Diagnostics
+```
+nestedFunctions.js:5:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    4 │ // `outer` scores one: the two branches belong to the nested functions.
+  > 5 │ function outer(a, b) {
+      │          ^^^^^
+    6 │ 	function first() {
+    7 │ 		return a || b;
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+nestedFunctions.js:6:11 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 0).
+  
+    4 │ // `outer` scores one: the two branches belong to the nested functions.
+    5 │ function outer(a, b) {
+  > 6 │ 	function first() {
+      │ 	         ^^^^^
+    7 │ 		return a || b;
+    8 │ 	}
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+nestedFunctions.js:10:17 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 0).
+  
+     8 │ 	}
+     9 │ 
+  > 10 │ 	const second = function () {
+       │ 	               ^^^^^^^^
+    11 │ 		return a && b;
+    12 │ 	};
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+nestedFunctions.js:18:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 0).
+  
+    17 │ // `host` scores two for its own branch only; the nested body scores three.
+  > 18 │ function host(a, b, c) {
+       │          ^^^^
+    19 │ 	if (a) {
+    20 │ 		return function nested() {
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+nestedFunctions.js:20:19 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 3 detected (max: 0).
+  
+    18 │ function host(a, b, c) {
+    19 │ 	if (a) {
+  > 20 │ 		return function nested() {
+       │ 		                ^^^^^^
+    21 │ 			return b || c || a;
+    22 │ 		};
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+nestedFunctions.js:29:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    27 │ // A method holding a nested function keeps the nested branches out of its score.
+    28 │ const object = {
+  > 29 │ 	method(a, b) {
+       │ 	^^^^^^
+    30 │ 		return function () {
+    31 │ 			return a ?? b;
+  
+  i Each independent path through this method has to be understood and tested separately.
+  
+  i Reduce the number of branches in this method, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+nestedFunctions.js:30:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 0).
+  
+    28 │ const object = {
+    29 │ 	method(a, b) {
+  > 30 │ 		return function () {
+       │ 		       ^^^^^^^^
+    31 │ 			return a ?? b;
+    32 │ 		};
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```

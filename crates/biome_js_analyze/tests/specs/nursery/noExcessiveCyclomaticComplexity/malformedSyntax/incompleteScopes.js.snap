@@ -1,0 +1,111 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: incompleteScopes.js
+---
+# Input
+```js
+// Incomplete source must not panic. The parse errors appear in the snapshot
+// alongside whatever the rule can still score.
+function missingBody(a, b
+
+class Unterminated {
+	field = a ||
+
+	method(
+}
+
+const arrow = (a, b) =>
+
+function missingCondition() {
+	if (
+}
+
+switch (
+
+```
+
+_Note: The parser emitted 4 diagnostics which are not shown here._
+
+# Diagnostics
+```
+incompleteScopes.js:3:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    1 │ // Incomplete source must not panic. The parse errors appear in the snapshot
+    2 │ // alongside whatever the rule can still score.
+  > 3 │ function missingBody(a, b
+      │          ^^^^^^^^^^^
+    4 │ 
+    5 │ class Unterminated {
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+incompleteScopes.js:6:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 0).
+  
+    5 │ class Unterminated {
+  > 6 │ 	field = a ||
+      │ 	^^^^^
+    7 │ 
+    8 │ 	method(
+  
+  i Each independent path through this class field initializer has to be understood and tested separately.
+  
+  i Reduce the number of branches in this class field initializer, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+incompleteScopes.js:11:22 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+     9 │ }
+    10 │ 
+  > 11 │ const arrow = (a, b) =>
+       │                      ^^
+    12 │ 
+    13 │ function missingCondition() {
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+incompleteScopes.js:13:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 0).
+  
+    11 │ const arrow = (a, b) =>
+    12 │ 
+  > 13 │ function missingCondition() {
+       │          ^^^^^^^^^^^^^^^^
+    14 │ 	if (
+    15 │ }
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
