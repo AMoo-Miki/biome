@@ -1,0 +1,30 @@
+// A default value adds the path taken when the bound value is missing. Against
+// a maximum of one the reported complexity is one plus the number of defaults,
+// wherever in the binding pattern they appear.
+[
+	// Parameter defaults.
+	"function a(x = 1) {}",
+	"const a = (x = 1) => {};",
+	"function a(x = 1, y = 2) {}",
+	"function a({ x } = {}) {}",
+	"function a([x] = []) {}",
+
+	// Destructuring defaults in a declaration.
+	"function a(x) { const [y = 1] = x; }",
+	"function a(x) { const { y = 1 } = x; }",
+	"function a(x) { const { y: z = 1 } = x; }",
+	"function a(x) { const { y = 1, z = 2 } = x; }",
+
+	// A parameter default plus a destructuring default scores three.
+	"function a(x = 1) { const { y = 2 } = x; }",
+
+	// Nested defaults are each counted.
+	"function a(x) { const [{ y: z = 1 } = {}] = x; }",
+
+	// Defaults in a `catch` binding and a `for...of` binding.
+	"function a(x) { try { x(); } catch ({ y = 1 }) {} }",
+	"function a(x) { for (const { y = 1 } of x) {} }",
+
+	// A default whose value is itself a logical expression counts both.
+	"function a(x, y, z = x || y) {}"
+]

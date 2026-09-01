@@ -1,0 +1,36 @@
+---
+source: crates/biome_cli/src/execute/migrate/eslint_to_biome.rs
+expression: severity_off.jsonc
+---
+## ESLint Config
+
+```json
+{ "rules": { "complexity": ["off", 5] } }
+
+```
+
+## Biome Config Before Migration
+
+```json
+{}
+
+```
+
+## Biome Config After Migration
+
+```json
+{
+	"linter": {
+		"rules": {
+			"preset": "none",
+			"nursery": {
+				"noExcessiveCyclomaticComplexity": {
+					"level": "off",
+					"options": { "maxAllowedComplexity": 5 }
+				}
+			}
+		}
+	}
+}
+
+```

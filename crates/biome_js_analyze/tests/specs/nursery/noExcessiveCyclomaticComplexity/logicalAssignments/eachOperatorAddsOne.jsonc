@@ -1,0 +1,12 @@
+// Only the three logical assignment operators branch. Against a maximum of one,
+// each of the first three snippets reports two and the last reports four.
+[
+	"function a(x, y) { x &&= y; }",
+	"function a(x, y) { x ||= y; }",
+	"function a(x, y) { x ??= y; }",
+	"function a(x, y, z) { x &&= y; x ||= z; x ??= 1; }",
+
+	// A logical assignment whose right-hand side is itself a logical expression
+	// counts both.
+	"function a(x, y, z) { x &&= y || z; }"
+]

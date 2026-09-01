@@ -1,0 +1,205 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: keysBelongToEnclosingScope.js
+---
+# Input
+```js
+// A computed member name is evaluated where the class appears, so it is scored
+// with the enclosing scope. A field's initializer is scored on its own. A
+// maximum of one reports every scope here and states its exact score.
+
+// `withValue` scores four: its two operators plus the computed key. The
+// initializer is a separate scope scoring two.
+function withValue(a, b, x, y, c, d) {
+	class C {
+		[x || y] = c || d;
+	}
+	return (a || b) && C;
+}
+
+// A computed key on a field without an initializer is still scored with the
+// enclosing scope, which is what keeps this at four even though no initializer
+// exists to open a scope of its own.
+function withoutValue(a, b, x, y) {
+	class C {
+		[x || y];
+	}
+	return (a || b) && C;
+}
+
+// Two computed keys both land on the enclosing scope: three.
+function twoKeys(x, y, z, q) {
+	class C {
+		[x || y];
+		[z || q];
+	}
+	return C;
+}
+
+// A computed *method* name behaves the same way: `withMethod` scores two for the
+// key, and the method body scores two for its own operator.
+function withMethod(x, y, a, b) {
+	class C {
+		[x || y]() {
+			return a || b;
+		}
+	}
+	return C;
+}
+
+// A class expression inside a field initializer: the outer initializer scores
+// two for the inner computed key, and the inner initializer scores one.
+class Outer {
+	field = class {
+		[m || n] = 1;
+	};
+}
+
+```
+
+# Diagnostics
+```
+keysBelongToEnclosingScope.js:7:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 4 detected (max: 1).
+  
+    5 │ // `withValue` scores four: its two operators plus the computed key. The
+    6 │ // initializer is a separate scope scoring two.
+  > 7 │ function withValue(a, b, x, y, c, d) {
+      │          ^^^^^^^^^
+    8 │ 	class C {
+    9 │ 		[x || y] = c || d;
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+keysBelongToEnclosingScope.js:9:3 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 1).
+  
+     7 │ function withValue(a, b, x, y, c, d) {
+     8 │ 	class C {
+   > 9 │ 		[x || y] = c || d;
+       │ 		^^^^^^^^
+    10 │ 	}
+    11 │ 	return (a || b) && C;
+  
+  i Each independent path through this class field initializer has to be understood and tested separately.
+  
+  i Reduce the number of branches in this class field initializer, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+keysBelongToEnclosingScope.js:17:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 4 detected (max: 1).
+  
+    15 │ // enclosing scope, which is what keeps this at four even though no initializer
+    16 │ // exists to open a scope of its own.
+  > 17 │ function withoutValue(a, b, x, y) {
+       │          ^^^^^^^^^^^^
+    18 │ 	class C {
+    19 │ 		[x || y];
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+keysBelongToEnclosingScope.js:25:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 3 detected (max: 1).
+  
+    24 │ // Two computed keys both land on the enclosing scope: three.
+  > 25 │ function twoKeys(x, y, z, q) {
+       │          ^^^^^^^
+    26 │ 	class C {
+    27 │ 		[x || y];
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+keysBelongToEnclosingScope.js:35:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 1).
+  
+    33 │ // A computed *method* name behaves the same way: `withMethod` scores two for the
+    34 │ // key, and the method body scores two for its own operator.
+  > 35 │ function withMethod(x, y, a, b) {
+       │          ^^^^^^^^^^
+    36 │ 	class C {
+    37 │ 		[x || y]() {
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+keysBelongToEnclosingScope.js:37:3 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 1).
+  
+    35 │ function withMethod(x, y, a, b) {
+    36 │ 	class C {
+  > 37 │ 		[x || y]() {
+       │ 		^^^^^^^^
+    38 │ 			return a || b;
+    39 │ 		}
+  
+  i Each independent path through this method has to be understood and tested separately.
+  
+  i Reduce the number of branches in this method, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+keysBelongToEnclosingScope.js:47:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 1).
+  
+    45 │ // two for the inner computed key, and the inner initializer scores one.
+    46 │ class Outer {
+  > 47 │ 	field = class {
+       │ 	^^^^^
+    48 │ 		[m || n] = 1;
+    49 │ 	};
+  
+  i Each independent path through this class field initializer has to be understood and tested separately.
+  
+  i Reduce the number of branches in this class field initializer, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```

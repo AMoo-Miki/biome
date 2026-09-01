@@ -3172,6 +3172,11 @@ export interface Nursery {
 	 */
 	noErasingOperation?: NoErasingOperationConfiguration;
 	/**
+	 * Disallow scopes that exceed a given cyclomatic complexity.
+	 * See https://biomejs.dev/linter/rules/no-excessive-cyclomatic-complexity
+	 */
+	noExcessiveCyclomaticComplexity?: NoExcessiveCyclomaticComplexityConfiguration;
+	/**
 	 * Enforce a maximum depth that blocks can be nested.
 	 * See https://biomejs.dev/linter/rules/no-excessive-nested-blocks
 	 */
@@ -7059,6 +7064,8 @@ export type NoEagerArrayMethodsInLoopsConfiguration =
 	RulePlainConfiguration | RuleWithNoEagerArrayMethodsInLoopsOptions;
 export type NoErasingOperationConfiguration =
 	RulePlainConfiguration | RuleWithNoErasingOperationOptions;
+export type NoExcessiveCyclomaticComplexityConfiguration =
+	RulePlainConfiguration | RuleWithNoExcessiveCyclomaticComplexityOptions;
 export type NoExcessiveNestedBlocksConfiguration =
 	RulePlainConfiguration | RuleWithNoExcessiveNestedBlocksOptions;
 export type NoExcessiveNestedCallsConfiguration =
@@ -9847,6 +9854,10 @@ export interface RuleWithNoEagerArrayMethodsInLoopsOptions {
 export interface RuleWithNoErasingOperationOptions {
 	level: RulePlainConfiguration;
 	options?: NoErasingOperationOptions;
+}
+export interface RuleWithNoExcessiveCyclomaticComplexityOptions {
+	level: RulePlainConfiguration;
+	options?: NoExcessiveCyclomaticComplexityOptions;
 }
 export interface RuleWithNoExcessiveNestedBlocksOptions {
 	level: RulePlainConfiguration;
@@ -13896,6 +13907,16 @@ export interface NoDynamicRequireOptions {
 }
 export type NoEagerArrayMethodsInLoopsOptions = {};
 export type NoErasingOperationOptions = {};
+export interface NoExcessiveCyclomaticComplexityOptions {
+	/**
+	 * The maximum cyclomatic complexity that is allowed.
+	 */
+	maxAllowedComplexity?: number;
+	/**
+	 * The cyclomatic complexity variant used to score `switch` statements.
+	 */
+	variant?: CyclomaticComplexityVariant;
+}
 export interface NoExcessiveNestedBlocksOptions {
 	/**
 	 * Names of at-rules whose blocks don't count as a nesting level and are never reported,
@@ -15849,6 +15870,10 @@ export interface Hook {
 	stableResult?: StableHookResult;
 }
 /**
+ * Selects how a `switch` statement contributes to cyclomatic complexity.
+ */
+export type CyclomaticComplexityVariant = "classic" | "modified";
+/**
  * An operator that compares an attribute's value in an attribute selector.
  */
 export type AttributeMatcherOperator = "=" | "~=" | "|=" | "^=" | "$=" | "*=";
@@ -16590,6 +16615,7 @@ export type Category =
 	| "lint/nursery/noEagerArrayMethodsInLoops"
 	| "lint/nursery/noEmptyObjectKeys"
 	| "lint/nursery/noErasingOperation"
+	| "lint/nursery/noExcessiveCyclomaticComplexity"
 	| "lint/nursery/noExcessiveNestedBlocks"
 	| "lint/nursery/noExcessiveNestedCallbacks"
 	| "lint/nursery/noExcessiveNestedCalls"

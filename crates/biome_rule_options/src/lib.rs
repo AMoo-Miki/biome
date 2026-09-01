@@ -143,6 +143,7 @@ pub mod no_erasing_operation;
 pub mod no_evolving_types;
 pub mod no_excessive_classes_per_file;
 pub mod no_excessive_cognitive_complexity;
+pub mod no_excessive_cyclomatic_complexity;
 pub mod no_excessive_lines_per_file;
 pub mod no_excessive_lines_per_function;
 pub mod no_excessive_nested_blocks;

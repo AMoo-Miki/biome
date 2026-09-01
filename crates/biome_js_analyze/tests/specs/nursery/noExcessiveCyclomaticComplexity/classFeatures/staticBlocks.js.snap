@@ -1,0 +1,174 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: staticBlocks.js
+---
+# Input
+```js
+// Every class static block is a scope of its own. A maximum of one reports each
+// block that branches, and the reported score covers only that block.
+class C {
+	static {
+		a || b;
+	}
+
+	static {
+		c || d;
+	}
+
+	// Three: two logical operators in one block.
+	static {
+		e || f;
+		g || h;
+	}
+
+	// A block whose only branch sits inside a nested arrow scores one, so the
+	// arrow is reported and the block is not.
+	static {
+		const pick = () => i || j || k;
+	}
+
+	// A branchless block opens a scope but never exceeds the maximum.
+	static {
+		this.ready = true;
+	}
+}
+
+// A static block inside a function does not contribute to that function: `host`
+// scores two for its own operator, and the block scores three.
+function host(a, b) {
+	class Inner {
+		static {
+			a || b;
+			b || a;
+		}
+	}
+	return a || Inner;
+}
+
+```
+
+# Diagnostics
+```
+staticBlocks.js:4:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 1).
+  
+    2 │ // block that branches, and the reported score covers only that block.
+    3 │ class C {
+  > 4 │ 	static {
+      │ 	^^^^^^
+    5 │ 		a || b;
+    6 │ 	}
+  
+  i Each independent path through this class static block has to be understood and tested separately.
+  
+  i Reduce the number of branches in this class static block, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+staticBlocks.js:8:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 1).
+  
+     6 │ 	}
+     7 │ 
+   > 8 │ 	static {
+       │ 	^^^^^^
+     9 │ 		c || d;
+    10 │ 	}
+  
+  i Each independent path through this class static block has to be understood and tested separately.
+  
+  i Reduce the number of branches in this class static block, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+staticBlocks.js:13:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 3 detected (max: 1).
+  
+    12 │ 	// Three: two logical operators in one block.
+  > 13 │ 	static {
+       │ 	^^^^^^
+    14 │ 		e || f;
+    15 │ 		g || h;
+  
+  i Each independent path through this class static block has to be understood and tested separately.
+  
+  i Reduce the number of branches in this class static block, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+staticBlocks.js:21:19 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 3 detected (max: 1).
+  
+    19 │ 	// arrow is reported and the block is not.
+    20 │ 	static {
+  > 21 │ 		const pick = () => i || j || k;
+       │ 		                ^^
+    22 │ 	}
+    23 │ 
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+staticBlocks.js:32:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 1).
+  
+    30 │ // A static block inside a function does not contribute to that function: `host`
+    31 │ // scores two for its own operator, and the block scores three.
+  > 32 │ function host(a, b) {
+       │          ^^^^
+    33 │ 	class Inner {
+    34 │ 		static {
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+staticBlocks.js:34:3 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 3 detected (max: 1).
+  
+    32 │ function host(a, b) {
+    33 │ 	class Inner {
+  > 34 │ 		static {
+       │ 		^^^^^^
+    35 │ 			a || b;
+    36 │ 			b || a;
+  
+  i Each independent path through this class static block has to be understood and tested separately.
+  
+  i Reduce the number of branches in this class static block, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```

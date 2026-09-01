@@ -1,0 +1,17 @@
+// Under the `modified` variant a `switch` costs one no matter how many `case`
+// clauses it has. Against a maximum of zero every snippet with one `switch`
+// reports two, regardless of case count.
+[
+	// Zero, one, and many cases all cost the same.
+	"function a(x) { switch (x) {} }",
+	"function a(x) { switch (x) { default: break; } }",
+	"function a(x) { switch (x) { case 1: break; } }",
+	"function a(x) { switch (x) { case 1: case 2: case 3: break; } }",
+	"function a(x) { switch (x) { case 1: break; case 2: break; case 3: break; default: break; } }",
+
+	// A branch inside a clause is still counted.
+	"function a(x, y) { switch (x) { case 1: if (y) {} break; default: break; } }",
+
+	// Each `switch` costs one, so two switches cost two.
+	"function a(x) { switch (x) { case 1: break; } switch (x) { case 2: break; } }"
+]

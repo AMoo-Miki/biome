@@ -1,0 +1,50 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: sequentialDecisions.js
+---
+# Input
+```js
+// Five sequential decisions score six. Compare with `nestedDecisions.js`, which
+// holds the same five decisions nested inside one another and scores the same.
+function sequential(a, b, c, d, e) {
+	if (a) {
+		return 1;
+	}
+	if (b) {
+		return 2;
+	}
+	if (c) {
+		return 3;
+	}
+	if (d) {
+		return 4;
+	}
+	if (e) {
+		return 5;
+	}
+	return 6;
+}
+
+```
+
+# Diagnostics
+```
+sequentialDecisions.js:3:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 6 detected (max: 5).
+  
+    1 │ // Five sequential decisions score six. Compare with `nestedDecisions.js`, which
+    2 │ // holds the same five decisions nested inside one another and scores the same.
+  > 3 │ function sequential(a, b, c, d, e) {
+      │          ^^^^^^^^^^
+    4 │ 	if (a) {
+    5 │ 		return 1;
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```

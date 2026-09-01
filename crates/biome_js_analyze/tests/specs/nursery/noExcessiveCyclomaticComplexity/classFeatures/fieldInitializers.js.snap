@@ -1,0 +1,136 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: fieldInitializers.js
+---
+# Input
+```js
+// Every class field initializer is a scope of its own. A maximum of one reports
+// each initializer that branches, and the reported score covers only that
+// initializer.
+class C {
+	// Two: the initializer's own path plus one logical operator.
+	x = a || b;
+
+	// A method between two fields keeps its branches to itself.
+	y() {
+		return c || d;
+	}
+
+	z = e || f;
+
+	// Three: two logical operators in one initializer.
+	many = g || h || i;
+
+	// An initializer holding an arrow: the initializer scores one and the arrow
+	// scores three, so only the arrow is reported.
+	arrow = () => j || k || l;
+
+	// A field without an initializer opens no scope at all.
+	bare;
+}
+
+```
+
+# Diagnostics
+```
+fieldInitializers.js:6:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 1).
+  
+    4 │ class C {
+    5 │ 	// Two: the initializer's own path plus one logical operator.
+  > 6 │ 	x = a || b;
+      │ 	^
+    7 │ 
+    8 │ 	// A method between two fields keeps its branches to itself.
+  
+  i Each independent path through this class field initializer has to be understood and tested separately.
+  
+  i Reduce the number of branches in this class field initializer, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+fieldInitializers.js:9:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 1).
+  
+     8 │ 	// A method between two fields keeps its branches to itself.
+   > 9 │ 	y() {
+       │ 	^
+    10 │ 		return c || d;
+    11 │ 	}
+  
+  i Each independent path through this method has to be understood and tested separately.
+  
+  i Reduce the number of branches in this method, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+fieldInitializers.js:13:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 1).
+  
+    11 │ 	}
+    12 │ 
+  > 13 │ 	z = e || f;
+       │ 	^
+    14 │ 
+    15 │ 	// Three: two logical operators in one initializer.
+  
+  i Each independent path through this class field initializer has to be understood and tested separately.
+  
+  i Reduce the number of branches in this class field initializer, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+fieldInitializers.js:16:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 3 detected (max: 1).
+  
+    15 │ 	// Three: two logical operators in one initializer.
+  > 16 │ 	many = g || h || i;
+       │ 	^^^^
+    17 │ 
+    18 │ 	// An initializer holding an arrow: the initializer scores one and the arrow
+  
+  i Each independent path through this class field initializer has to be understood and tested separately.
+  
+  i Reduce the number of branches in this class field initializer, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+fieldInitializers.js:20:13 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 3 detected (max: 1).
+  
+    18 │ 	// An initializer holding an arrow: the initializer scores one and the arrow
+    19 │ 	// scores three, so only the arrow is reported.
+  > 20 │ 	arrow = () => j || k || l;
+       │ 	           ^^
+    21 │ 
+    22 │ 	// A field without an initializer opens no scope at all.
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```

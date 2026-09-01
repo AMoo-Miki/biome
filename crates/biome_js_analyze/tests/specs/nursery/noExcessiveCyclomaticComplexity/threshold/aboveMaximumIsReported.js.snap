@@ -1,0 +1,41 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: aboveMaximumIsReported.js
+---
+# Input
+```js
+// Complexity three against a maximum of two: reported, because three is
+// greater than two.
+function threePaths(a, b) {
+	if (a) {
+		return 1;
+	}
+	if (b) {
+		return 2;
+	}
+	return 3;
+}
+
+```
+
+# Diagnostics
+```
+aboveMaximumIsReported.js:3:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 3 detected (max: 2).
+  
+    1 │ // Complexity three against a maximum of two: reported, because three is
+    2 │ // greater than two.
+  > 3 │ function threePaths(a, b) {
+      │          ^^^^^^^^^^
+    4 │ 	if (a) {
+    5 │ 		return 1;
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```

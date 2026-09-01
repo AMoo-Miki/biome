@@ -1,0 +1,27 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: nonNumericMaximum.js
+---
+# Input
+```js
+function twoPaths(a) {
+	return a || 1;
+}
+
+```
+
+# Diagnostics
+```
+nonNumericMaximum.options:8:31 deserialize ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × maxAllowedComplexity has an incorrect type, expected a number, but received a string.
+  
+     6 │ 					"level": "error",
+     7 │ 					"options": {
+   > 8 │ 						"maxAllowedComplexity": "twenty"
+       │ 						                        ^^^^^^^^
+     9 │ 					}
+    10 │ 				}
+  
+
+```

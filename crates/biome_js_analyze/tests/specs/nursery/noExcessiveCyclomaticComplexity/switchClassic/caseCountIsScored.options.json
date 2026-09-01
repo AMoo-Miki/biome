@@ -1,0 +1,15 @@
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"noExcessiveCyclomaticComplexity": {
+					"level": "error",
+					"options": {
+						"maxAllowedComplexity": 0,
+						"variant": "classic"
+					}
+				}
+			}
+		}
+	}
+}

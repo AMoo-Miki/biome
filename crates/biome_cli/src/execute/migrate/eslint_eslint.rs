@@ -649,6 +649,11 @@ impl Rules {
                                 result.insert(Rule::ClassMethodsUseThis(conf));
                             }
                         }
+                        "complexity" => {
+                            if let Some(conf) = RuleConf::deserialize(ctx, &value, name) {
+                                result.insert(Rule::Complexity(conf));
+                            }
+                        }
                         "eqeqeq" => {
                             if let Some(conf) = RuleConf::deserialize(ctx, &value, name) {
                                 result.insert(Rule::Eqeqeq(conf));
@@ -883,6 +888,84 @@ impl From<NoConsoleOptions> for biome_rule_options::no_console::NoConsoleOptions
     fn from(val: NoConsoleOptions) -> Self {
         Self {
             allow: (!val.allow.is_empty()).then_some(val.allow),
+        }
+    }
+}
+
+/// Options of ESLint's `complexity` rule, which accepts either the maximum on
+/// its own or an object holding the maximum and the metric variant.
+#[derive(Debug, Default)]
+pub(crate) struct ComplexityOptions {
+    max: Option<u32>,
+    variant: Option<ComplexityVariant>,
+}
+
+impl ComplexityOptions {
+    /// Returns the Biome options, or `None` when ESLint's defaults are in
+    /// effect and Biome therefore needs no options at all.
+    pub(crate) fn into_biome_options(
+        self,
+    ) -> Option<
+        biome_rule_options::no_excessive_cyclomatic_complexity::NoExcessiveCyclomaticComplexityOptions,
+    >{
+        let options = biome_rule_options::no_excessive_cyclomatic_complexity::NoExcessiveCyclomaticComplexityOptions {
+            max_allowed_complexity: self.max,
+            variant: self.variant.map(Into::into),
+        };
+
+        (options.max_allowed_complexity.is_some() || options.variant.is_some()).then_some(options)
+    }
+}
+
+impl Deserializable for ComplexityOptions {
+    fn deserialize<V: DeserializableValue>(
+        ctx: &mut dyn DeserializationContext<State = V::State>,
+        value: &V,
+        name: &str,
+    ) -> Option<Self> {
+        if value.visitable_type(ctx)? == DeserializableType::Number {
+            return Some(Self {
+                max: Deserializable::deserialize(ctx, value, name),
+                variant: None,
+            });
+        }
+
+        ComplexityObjectOptions::deserialize(ctx, value, name).map(Into::into)
+    }
+}
+
+#[derive(Debug, Default, Deserializable)]
+pub(crate) struct ComplexityObjectOptions {
+    max: Option<u32>,
+    /// Deprecated spelling of `max` that ESLint still accepts.
+    maximum: Option<u32>,
+    variant: Option<ComplexityVariant>,
+}
+
+impl From<ComplexityObjectOptions> for ComplexityOptions {
+    fn from(value: ComplexityObjectOptions) -> Self {
+        Self {
+            max: value.max.or(value.maximum),
+            variant: value.variant,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Deserializable)]
+pub(crate) enum ComplexityVariant {
+    #[deserializable(rename = "classic")]
+    Classic,
+    #[deserializable(rename = "modified")]
+    Modified,
+}
+
+impl From<ComplexityVariant>
+    for biome_rule_options::no_excessive_cyclomatic_complexity::CyclomaticComplexityVariant
+{
+    fn from(value: ComplexityVariant) -> Self {
+        match value {
+            ComplexityVariant::Classic => Self::Classic,
+            ComplexityVariant::Modified => Self::Modified,
         }
     }
 }
@@ -1373,6 +1456,7 @@ pub(crate) enum Rule {
     // We use this to configure equivalent Bione's rules.
     ArrayCallbackReturn(RuleConf<ArrayCallbackReturnOptions>),
     ClassMethodsUseThis(RuleConf<ClassMethodsUseThisOptions>),
+    Complexity(RuleConf<ComplexityOptions>),
     Eqeqeq(RuleConf<EqeqeqMode, EqeqeqNullOptions>),
     FuncStyle(RuleConf<FunctionStyle, FuncStyleOptions>),
     MaxDepth(RuleConf<MaxDepthOptions>),
@@ -1417,6 +1501,7 @@ impl Rule {
             Self::Any(name, _) => name.clone(),
             Self::ArrayCallbackReturn(_) => Cow::Borrowed("array-callback-return"),
             Self::ClassMethodsUseThis(_) => Cow::Borrowed("class-methods-use-this"),
+            Self::Complexity(_) => Cow::Borrowed("complexity"),
             Self::Eqeqeq(_) => Cow::Borrowed("eqeqeq"),
             Self::FuncStyle(_) => Cow::Borrowed("func-style"),
             Self::MaxDepth(_) => Cow::Borrowed("max-depth"),

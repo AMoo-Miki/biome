@@ -1,0 +1,25 @@
+// Each logical expression in the tree is counted, including repeated uses of
+// the same operator. Against a maximum of one the reported complexity is
+// therefore one plus the number of logical operators, not one plus the number
+// of operator *sequences*.
+[
+	// Repeated operators count individually: two, three, then four.
+	"function a(w, x) { return w && x; }",
+	"function a(w, x, y) { return w && x && y; }",
+	"function a(w, x, y, z) { return w && x && y && z; }",
+	"function a(w, x, y, z) { return w || x || y || z; }",
+	"function a(w, x, y, z) { return w ?? x ?? y ?? z; }",
+
+	// Explicit grouping does not change the count.
+	"function a(w, x, y, z) { return ((w && x) && y) && z; }",
+	"function a(w, x, y, z) { return w && (x && (y && z)); }",
+
+	// Mixed operators.
+	"function a(w, x, y) { return w && x || y; }",
+	"function a(w, x, y) { return w || x && y; }",
+	"function a(w, x, y, z) { return (w && x) || (y ?? z); }",
+	"function a(w, x, y, z) { return (w ?? x) || (y && z); }",
+
+	// A negated operand is free, so this still counts only the two operators.
+	"function a(w, x, y) { return !w && !x || !y; }"
+]

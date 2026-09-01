@@ -1,0 +1,40 @@
+// None of these snippets contains a branching construct, so against a maximum
+// of zero each diagnostic must report a complexity of one. That proves the
+// construct adds no path at all.
+[
+	// `try` and `finally` on their own
+	"function a(x) { try { x(); } finally {} }",
+
+	// Jumps
+	"function a(x) { return x; }",
+	"function a(x) { throw x; }",
+	"function a(x) { label: { break label; } }",
+
+	// Calls and recursion
+	"function a(x) { x(); }",
+	"function a(x) { return a(x); }",
+
+	// Plain and compound assignments
+	"function a(x) { x = 1; }",
+	"function a(x) { x += 1; x -= 2; x *= 3; x /= 4; }",
+	"function a(x) { x |= 1; x &= 2; x ^= 3; x >>= 4; x >>>= 5; x <<= 6; }",
+
+	// Arithmetic and comparison operators
+	"function a(x) { return x + 1 - 2 * 3 / 4 % 5 ** 6; }",
+	"function a(x) { return x === 1; }",
+	"function a(x) { return x !== 1; }",
+	"function a(x) { return x < 1; }",
+	"function a(x) { return x >= 1; }",
+	"function a(x) { return !x; }",
+
+	// `default` without any `case`
+	"function a(x) { switch (x) { default: break; } }",
+
+	// Nesting that is not a decision
+	"function a(x) { { let y = 1; { let z = 2; } } }",
+
+	// `with`
+	"function a(x) { with (x) {} }",
+
+	"function a(x) { debugger; }"
+]

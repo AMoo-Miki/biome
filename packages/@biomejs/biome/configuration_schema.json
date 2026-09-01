@@ -2044,6 +2044,21 @@
 			},
 			"additionalProperties": false
 		},
+		"CyclomaticComplexityVariant": {
+			"description": "Selects how a `switch` statement contributes to cyclomatic complexity.",
+			"oneOf": [
+				{
+					"description": "McCabe-style cyclomatic complexity: every `case` clause other than\n`default` adds one, matching ESLint's `\"classic\"` variant.",
+					"type": "string",
+					"const": "classic"
+				},
+				{
+					"description": "The whole `switch` adds one, matching ESLint's `\"modified\"` variant.\nThis counts fewer branches for a large `switch` than classic scoring.",
+					"type": "string",
+					"const": "modified"
+				}
+			]
+		},
 		"DeclarationStyle": {
 			"oneOf": [
 				{
@@ -4995,6 +5010,31 @@
 					"format": "uint8",
 					"maximum": 255,
 					"minimum": 1
+				}
+			},
+			"additionalProperties": false
+		},
+		"NoExcessiveCyclomaticComplexityConfiguration": {
+			"oneOf": [
+				{ "$ref": "#/$defs/RulePlainConfiguration" },
+				{ "$ref": "#/$defs/RuleWithNoExcessiveCyclomaticComplexityOptions" }
+			]
+		},
+		"NoExcessiveCyclomaticComplexityOptions": {
+			"type": "object",
+			"properties": {
+				"maxAllowedComplexity": {
+					"description": "The maximum cyclomatic complexity that is allowed.",
+					"type": ["integer", "null"],
+					"format": "uint32",
+					"minimum": 0
+				},
+				"variant": {
+					"description": "The cyclomatic complexity variant used to score `switch` statements.",
+					"anyOf": [
+						{ "$ref": "#/$defs/CyclomaticComplexityVariant" },
+						{ "type": "null" }
+					]
 				}
 			},
 			"additionalProperties": false
@@ -10199,6 +10239,13 @@
 						{ "type": "null" }
 					]
 				},
+				"noExcessiveCyclomaticComplexity": {
+					"description": "Disallow scopes that exceed a given cyclomatic complexity.\nSee https://biomejs.dev/linter/rules/no-excessive-cyclomatic-complexity",
+					"anyOf": [
+						{ "$ref": "#/$defs/NoExcessiveCyclomaticComplexityConfiguration" },
+						{ "type": "null" }
+					]
+				},
 				"noExcessiveNestedBlocks": {
 					"description": "Enforce a maximum depth that blocks can be nested.\nSee https://biomejs.dev/linter/rules/no-excessive-nested-blocks",
 					"anyOf": [
@@ -15115,6 +15162,15 @@
 			"properties": {
 				"level": { "$ref": "#/$defs/RulePlainConfiguration" },
 				"options": { "$ref": "#/$defs/NoExcessiveCognitiveComplexityOptions" }
+			},
+			"additionalProperties": false,
+			"required": ["level"]
+		},
+		"RuleWithNoExcessiveCyclomaticComplexityOptions": {
+			"type": "object",
+			"properties": {
+				"level": { "$ref": "#/$defs/RulePlainConfiguration" },
+				"options": { "$ref": "#/$defs/NoExcessiveCyclomaticComplexityOptions" }
 			},
 			"additionalProperties": false,
 			"required": ["level"]

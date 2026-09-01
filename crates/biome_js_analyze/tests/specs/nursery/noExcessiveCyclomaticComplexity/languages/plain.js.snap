@@ -1,0 +1,131 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: plain.js
+---
+# Input
+```js
+// Plain JavaScript, including syntax that only a module can use.
+export function exported(a, b) {
+	return a || b;
+}
+
+export default function exportedDefault(a, b) {
+	return a ?? b;
+}
+
+export const arrow = async (a, b) => (await a) || b;
+
+function* generator(a, b) {
+	yield a || b;
+}
+
+async function* asyncGenerator(a, b) {
+	yield a || b;
+}
+
+```
+
+# Diagnostics
+```
+plain.js:2:17 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 1).
+  
+    1 │ // Plain JavaScript, including syntax that only a module can use.
+  > 2 │ export function exported(a, b) {
+      │                 ^^^^^^^^
+    3 │ 	return a || b;
+    4 │ }
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+plain.js:6:25 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 1).
+  
+    4 │ }
+    5 │ 
+  > 6 │ export default function exportedDefault(a, b) {
+      │                         ^^^^^^^^^^^^^^^
+    7 │ 	return a ?? b;
+    8 │ }
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+plain.js:10:35 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 1).
+  
+     8 │ }
+     9 │ 
+  > 10 │ export const arrow = async (a, b) => (await a) || b;
+       │                                   ^^
+    11 │ 
+    12 │ function* generator(a, b) {
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+plain.js:12:11 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 1).
+  
+    10 │ export const arrow = async (a, b) => (await a) || b;
+    11 │ 
+  > 12 │ function* generator(a, b) {
+       │           ^^^^^^^^^
+    13 │ 	yield a || b;
+    14 │ }
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+plain.js:16:17 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 1).
+  
+    14 │ }
+    15 │ 
+  > 16 │ async function* asyncGenerator(a, b) {
+       │                 ^^^^^^^^^^^^^^
+    17 │ 	yield a || b;
+    18 │ }
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```

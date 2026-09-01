@@ -274,6 +274,7 @@ define_categories! {
     "lint/nursery/noEagerArrayMethodsInLoops": "https://biomejs.dev/linter/rules/no-eager-array-methods-in-loops",
     "lint/nursery/noEmptyObjectKeys": "https://biomejs.dev/linter/rules/no-empty-object-keys",
     "lint/nursery/noErasingOperation": "https://biomejs.dev/linter/rules/no-erasing-operation",
+    "lint/nursery/noExcessiveCyclomaticComplexity": "https://biomejs.dev/linter/rules/no-excessive-cyclomatic-complexity",
     "lint/nursery/noExcessiveNestedBlocks": "https://biomejs.dev/linter/rules/no-excessive-nested-blocks",
     "lint/nursery/noExcessiveNestedCallbacks": "https://biomejs.dev/linter/rules/no-excessive-nested-callbacks",
     "lint/nursery/noExcessiveNestedCalls": "https://biomejs.dev/linter/rules/no-excessive-nested-calls",

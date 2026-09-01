@@ -1,0 +1,22 @@
+// Under the default `classic` variant a `switch` costs one per `case` clause and
+// `default` is free. Against a maximum of zero the reported complexity is
+// therefore one plus the number of `case` clauses.
+[
+	// Zero cases.
+	"function a(x) { switch (x) {} }",
+	"function a(x) { switch (x) { default: break; } }",
+
+	// One case.
+	"function a(x) { switch (x) { case 1: break; } }",
+	"function a(x) { switch (x) { case 1: break; default: break; } }",
+
+	// Many cases.
+	"function a(x) { switch (x) { case 1: case 2: case 3: break; } }",
+	"function a(x) { switch (x) { case 1: break; case 2: break; case 3: break; default: break; } }",
+
+	// A branch inside a clause is counted on top of the clause itself.
+	"function a(x, y) { switch (x) { case 1: if (y) {} break; default: break; } }",
+
+	// Two switches in one scope.
+	"function a(x) { switch (x) { case 1: break; } switch (x) { case 2: break; } }"
+]
