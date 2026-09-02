@@ -20,11 +20,20 @@ function missingCondition() {
 	if (
 }
 
+// A method recovered without a name has neither a name to label nor a keyword
+// introducing it, so the diagnostic falls back to the whole member.
+class NamelessMethod {
+	(a) {
+		if (a) {
+		}
+	}
+}
+
 switch (
 
 ```
 
-_Note: The parser emitted 4 diagnostics which are not shown here._
+_Note: The parser emitted 5 diagnostics which are not shown here._
 
 # Diagnostics
 ```
@@ -104,6 +113,31 @@ incompleteScopes.js:13:10 lint/nursery/noExcessiveCyclomaticComplexity ━━━
   i Each independent path through this function has to be understood and tested separately.
   
   i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+incompleteScopes.js:20:2 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 0).
+  
+    18 │ // introducing it, so the diagnostic falls back to the whole member.
+    19 │ class NamelessMethod {
+  > 20 │ 	(a) {
+       │ 	^^^^^
+  > 21 │ 		if (a) {
+  > 22 │ 		}
+  > 23 │ 	}
+       │ 	^
+    24 │ }
+    25 │ 
+  
+  i Each independent path through this method has to be understood and tested separately.
+  
+  i Reduce the number of branches in this method, for example by extracting some of them into their own functions.
   
   i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
   
