@@ -1,0 +1,104 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: enumMembersAreFree.ts
+---
+# Input
+```ts
+// An enum member is initialized unconditionally, so its initializer is not a
+// default and opens no scope of its own. Only the operators written inside it
+// count, and they belong to the enclosing function.
+//
+// Against a maximum of zero each function reports its exact complexity, so a
+// number one higher than the comment says would mean an initializer was scored.
+
+// One for the scope, one for the `||`.
+export function computedMembers(flag: number) {
+	enum Size {
+		Small = 1,
+		Large = flag || 2,
+	}
+	return Size;
+}
+
+// One for the scope. Members without an initializer add nothing either.
+export function implicitMembers() {
+	enum Direction {
+		Up,
+		Down,
+	}
+	return Direction;
+}
+
+// One for the scope, one for the conditional. A `const` enum is scored the same
+// way, and a branch written inside a member still belongs to this function.
+export function constMembers(flag: number) {
+	const enum Flag {
+		Off = 0,
+		On = flag ? 1 : 2,
+	}
+	return Flag;
+}
+
+```
+
+# Diagnostics
+```
+enumMembersAreFree.ts:9:17 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 0).
+  
+     8 │ // One for the scope, one for the `||`.
+   > 9 │ export function computedMembers(flag: number) {
+       │                 ^^^^^^^^^^^^^^^
+    10 │ 	enum Size {
+    11 │ 		Small = 1,
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+enumMembersAreFree.ts:18:17 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 1 detected (max: 0).
+  
+    17 │ // One for the scope. Members without an initializer add nothing either.
+  > 18 │ export function implicitMembers() {
+       │                 ^^^^^^^^^^^^^^^
+    19 │ 	enum Direction {
+    20 │ 		Up,
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
+
+```
+enumMembersAreFree.ts:28:17 lint/nursery/noExcessiveCyclomaticComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Excessive cyclomatic complexity of 2 detected (max: 0).
+  
+    26 │ // One for the scope, one for the conditional. A `const` enum is scored the same
+    27 │ // way, and a branch written inside a member still belongs to this function.
+  > 28 │ export function constMembers(flag: number) {
+       │                 ^^^^^^^^^^^^
+    29 │ 	const enum Flag {
+    30 │ 		Off = 0,
+  
+  i Each independent path through this function has to be understood and tested separately.
+  
+  i Reduce the number of branches in this function, for example by extracting some of them into their own functions.
+  
+  i This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit https://biomejs.dev/linter/#nursery for more information.
+  
+
+```
