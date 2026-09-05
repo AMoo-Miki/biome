@@ -1,0 +1,282 @@
+# Builds release binaries from main and attaches them to a GitHub release, so a
+# build of this fork can be installed without going through npm.
+#
+# Every push to main produces a release, tagged with that commit's short SHA so
+# runs never contend for the same tag. Dispatching manually additionally allows
+# naming an exact version and cutting a non-prerelease.
+#
+# Only main is ever released. Dispatched from any other branch, the workflow
+# builds every binary and stops there, which tests a change to the build before
+# it reaches main.
+name: Release from main
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version stamped into the binary. Defaults to the package.json version plus the short commit SHA."
+        required: false
+        type: string
+      prerelease:
+        description: "Mark the GitHub release as a prerelease"
+        required: false
+        type: boolean
+        default: true
+
+permissions: { }
+
+# Keyed by commit rather than by workflow: each commit gets its own tag, so
+# separate commits can build in parallel, while the same commit arriving twice
+# (a push plus a manual dispatch) is serialized instead of racing for one tag.
+concurrency:
+  group: release-from-main-${{ github.sha }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  version:
+    name: Resolve version
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.resolve.outputs.version }}
+      tag: ${{ steps.resolve.outputs.tag }}
+      prerelease: ${{ steps.resolve.outputs.prerelease }}
+    steps:
+      # Say so where it is seen: a green run that released nothing would
+      # otherwise look like a release.
+      - name: Announce a trial build
+        if: github.ref != 'refs/heads/main'
+        env:
+          DISPATCHED_REF: ${{ github.ref }}
+        run: echo "::notice::Trial build of $DISPATCHED_REF. Only main is released, so nothing will be published."
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Resolve version and tag
+        id: resolve
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+          REQUESTED_PRERELEASE: ${{ inputs.prerelease }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [ -n "$REQUESTED_VERSION" ]; then
+            version="$REQUESTED_VERSION"
+          else
+            base="$(jq -er .version packages/@biomejs/biome/package.json)"
+            version="$base-dev.$(git rev-parse --short HEAD)"
+          fi
+
+          # The version becomes a git tag and part of an asset URL. Validate it
+          # here so a bad input fails in seconds rather than after five builds.
+          case "$version" in
+            "" | *[!A-Za-z0-9.+-]* )
+              echo "::error::Version may only contain letters, digits, dots, plus and hyphen: '$version'"
+              exit 1
+              ;;
+          esac
+
+          # Biome treats a build without BIOME_VERSION as unstable, and 0.0.0 is
+          # the placeholder that means "not a release".
+          if [ "$version" = "0.0.0" ]; then
+            echo "::error::Refusing to stamp a release as 0.0.0."
+            exit 1
+          fi
+
+          # An automatic build from a push is always a prerelease. Only a
+          # deliberate dispatch can publish one as a full release, so routine
+          # commits cannot silently become the latest release of the fork.
+          prerelease=true
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$REQUESTED_PRERELEASE" = "false" ]; then
+            prerelease=false
+          fi
+
+          {
+            echo "version=$version"
+            echo "tag=build/v$version"
+            echo "prerelease=$prerelease"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "Building $version, to be released as tag build/v$version (prerelease=$prerelease)."
+
+  build:
+    name: Build ${{ matrix.code-target }}
+    needs: version
+    runs-on: ${{ matrix.os }}
+    # A linker short of memory swaps for hours instead of failing.
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      # Report every broken target in one run instead of one per attempt.
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            code-target: linux-x64
+          # Arm Linux is free only for public repositories and is still in
+          # public preview, so it can queue for a long time. Drop this entry if
+          # that is a problem; the other targets are unaffected.
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            code-target: linux-arm64
+          # Every image is pinned rather than `-latest`, because the macOS
+          # version a binary is built on sets the minimum macOS version it will
+          # run on. Both Mac targets therefore build on macOS 15, the oldest
+          # image still offered for each architecture. `macos-15-intel` is the
+          # last Intel image GitHub plans to provide; it retires in 2027, after
+          # which this entry has to go.
+          - os: macos-15
+            target: aarch64-apple-darwin
+            code-target: darwin-arm64
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+            code-target: darwin-x64
+          - os: windows-2022
+            target: x86_64-pc-windows-msvc
+            code-target: win32-x64
+    steps:
+      - name: Enable Git long paths
+        if: matrix.code-target == 'win32-x64'
+        run: git config --system core.longpaths true
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust target
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: rustup target add "$TARGET"
+
+      # jemalloc must be told the page size on arm64 Linux, which supports
+      # several. Matches the setting used by the upstream release workflows.
+      - name: Set jemalloc page size for arm64 Linux
+        if: matrix.code-target == 'linux-arm64'
+        shell: bash
+        run: echo "JEMALLOC_SYS_WITH_LG_PAGE=16" >> "$GITHUB_ENV"
+
+      - name: Build the CLI
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          # Compiled into the binary, so `biome --version` reports the release
+          # rather than the crate version.
+          BIOME_VERSION: ${{ needs.version.outputs.version }}
+          RUSTFLAGS: "-C strip=symbols -C codegen-units=1"
+          # Fat LTO, the default of the release profile, needs up to 16 GB to
+          # link the CLI, and the runners have between 7 and 16 GB. Thin LTO
+          # needs about 5 GB and makes the binary about 10% larger.
+          CARGO_PROFILE_RELEASE_LTO: thin
+        run: cargo build -p biome_cli --release --target "$TARGET"
+
+      # bash is present on every runner image including Windows, so one script
+      # covers all targets.
+      - name: Stage the binary
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          CODE_TARGET: ${{ matrix.code-target }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          if [ -f "target/$TARGET/release/biome.exe" ]; then
+            cp "target/$TARGET/release/biome.exe" "dist/biome-$CODE_TARGET.exe"
+          else
+            cp "target/$TARGET/release/biome" "dist/biome-$CODE_TARGET"
+          fi
+          ls -l dist
+
+      - name: Upload the binary
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cli-${{ matrix.code-target }}
+          path: dist/biome-*
+          if-no-files-found: error
+
+  release:
+    name: Publish the release
+    if: github.ref == 'refs/heads/main'
+    needs:
+      - version
+      - build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download the binaries
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: cli-*
+          merge-multiple: true
+          path: dist
+
+      - name: Checksum the binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum biome-* > SHA256SUMS
+          cat SHA256SUMS
+
+      # Neither build artifacts nor release assets preserve the executable bit,
+      # so the instructions have to tell the reader to restore it.
+      - name: Write the release notes
+        shell: bash
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
+          REPO: ${{ github.repository }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          {
+            echo "Built from \`main\` at \`$COMMIT\`."
+            echo
+            echo "Assets: \`darwin-arm64\`, \`darwin-x64\`, \`linux-x64\`, \`linux-arm64\`, \`win32-x64.exe\`."
+            echo
+            echo '### Install'
+            echo
+            echo '```bash'
+            echo "curl -fsSLo biome 'https://github.com/$REPO/releases/download/$TAG/biome-darwin-arm64'"
+            echo 'chmod +x biome'
+            echo './biome --version'
+            echo '```'
+            echo
+            echo 'Or with the GitHub CLI:'
+            echo
+            echo '```bash'
+            echo "gh release download '$TAG' --repo '$REPO' --pattern 'biome-darwin-arm64'"
+            echo 'chmod +x biome-darwin-arm64'
+            echo '```'
+            echo
+            echo "Checksums are in \`SHA256SUMS\`, verifiable with \`sha256sum -c SHA256SUMS\`."
+          } > RELEASE_NOTES.md
+          cat RELEASE_NOTES.md
+
+      - name: Create the GitHub release
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          name: Biome ${{ needs.version.outputs.version }}
+          tag_name: ${{ needs.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          body_path: RELEASE_NOTES.md
+          draft: false
+          prerelease: ${{ needs.version.outputs.prerelease }}
+          files: |
+            dist/biome-*
+            dist/SHA256SUMS
+          fail_on_unmatched_files: true
