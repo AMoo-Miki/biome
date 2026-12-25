@@ -5,10 +5,17 @@ use biome_analyze::{
 use biome_console::markup;
 use biome_diagnostics::Severity;
 use biome_js_syntax::{
-    AnyJsOptionalChainExpression, JsAssignmentExpression, JsAssignmentOperator, JsLanguage,
-    JsSyntaxKind, JsSyntaxNode, T,
+    AnyJsOptionalChainExpression, JsArrowFunctionExpression, JsAssignmentExpression,
+    JsAssignmentOperator, JsConstructorClassMember, JsFunctionDeclaration,
+    JsFunctionExportDefaultDeclaration, JsFunctionExpression, JsGetterClassMember,
+    JsGetterObjectMember, JsInitializerClause, JsLanguage, JsMethodClassMember,
+    JsMethodObjectMember, JsSetterClassMember, JsSetterObjectMember,
+    JsStaticInitializationBlockClassMember, JsSyntaxKind, JsSyntaxNode, T,
+    TsConstructorSignatureClassMember, TsDeclareFunctionDeclaration,
+    TsDeclareFunctionExportDefaultDeclaration, TsGetterSignatureClassMember,
+    TsMethodSignatureClassMember, TsSetterSignatureClassMember,
 };
-use biome_rowan::{AstNode, Language, SyntaxNode, TextRange, WalkEvent};
+use biome_rowan::{AstNode, Language, SyntaxKindSet, SyntaxNode, TextRange, WalkEvent};
 use biome_rule_options::no_excessive_cyclomatic_complexity::{
     CyclomaticComplexityVariant, NoExcessiveCyclomaticComplexityOptions,
 };
@@ -244,10 +251,44 @@ impl Queryable for CyclomaticComplexityScope {
     }
 }
 
+/// The kinds of the functions whose whole subtree is a single scope.
+const FUNCTION_KINDS: SyntaxKindSet<JsLanguage> = JsArrowFunctionExpression::KIND_SET
+    .union(JsFunctionDeclaration::KIND_SET)
+    .union(JsFunctionExportDefaultDeclaration::KIND_SET)
+    .union(JsFunctionExpression::KIND_SET)
+    .union(TsDeclareFunctionDeclaration::KIND_SET)
+    .union(TsDeclareFunctionExportDefaultDeclaration::KIND_SET);
+
+/// The kinds of the class and object members that hold a parameter list and,
+/// unless they are a TypeScript-only signature, a body.
+const METHOD_LIKE_KINDS: SyntaxKindSet<JsLanguage> = JsConstructorClassMember::KIND_SET
+    .union(JsGetterClassMember::KIND_SET)
+    .union(JsGetterObjectMember::KIND_SET)
+    .union(JsMethodClassMember::KIND_SET)
+    .union(JsMethodObjectMember::KIND_SET)
+    .union(JsSetterClassMember::KIND_SET)
+    .union(JsSetterObjectMember::KIND_SET)
+    .union(TsConstructorSignatureClassMember::KIND_SET)
+    .union(TsGetterSignatureClassMember::KIND_SET)
+    .union(TsMethodSignatureClassMember::KIND_SET)
+    .union(TsSetterSignatureClassMember::KIND_SET);
+
 struct CyclomaticComplexityScopeVisitor;
 
 impl Visitor for CyclomaticComplexityScopeVisitor {
     type Language = JsLanguage;
+
+    fn visited_kinds(
+        &self,
+        _: Option<SyntaxKindSet<JsLanguage>>,
+    ) -> Option<SyntaxKindSet<JsLanguage>> {
+        Some(
+            FUNCTION_KINDS
+                .union(METHOD_LIKE_KINDS)
+                .union(JsStaticInitializationBlockClassMember::KIND_SET)
+                .union(JsInitializerClause::KIND_SET),
+        )
+    }
 
     fn visit(
         &mut self,
@@ -263,6 +304,10 @@ impl Visitor for CyclomaticComplexityScopeVisitor {
 }
 
 /// Returns whether `node` opens a scope that is scored on its own.
+///
+/// Every kind accepted here must also be in the set that
+/// `CyclomaticComplexityScopeVisitor::visited_kinds` returns, or the analyzer
+/// may skip it and the scope is never reported.
 fn is_scope(node: &JsSyntaxNode) -> bool {
     is_function(node.kind())
         || is_method_like(node.kind())
@@ -272,36 +317,13 @@ fn is_scope(node: &JsSyntaxNode) -> bool {
 
 /// Returns whether `kind` is a function whose whole subtree is a single scope.
 fn is_function(kind: JsSyntaxKind) -> bool {
-    use JsSyntaxKind::*;
-    matches!(
-        kind,
-        JS_ARROW_FUNCTION_EXPRESSION
-            | JS_FUNCTION_DECLARATION
-            | JS_FUNCTION_EXPORT_DEFAULT_DECLARATION
-            | JS_FUNCTION_EXPRESSION
-            | TS_DECLARE_FUNCTION_DECLARATION
-            | TS_DECLARE_FUNCTION_EXPORT_DEFAULT_DECLARATION
-    )
+    FUNCTION_KINDS.matches(kind)
 }
 
 /// Returns whether `kind` is a class or object member that holds a parameter
 /// list and, unless it is a TypeScript-only signature, a body.
 fn is_method_like(kind: JsSyntaxKind) -> bool {
-    use JsSyntaxKind::*;
-    matches!(
-        kind,
-        JS_CONSTRUCTOR_CLASS_MEMBER
-            | JS_GETTER_CLASS_MEMBER
-            | JS_GETTER_OBJECT_MEMBER
-            | JS_METHOD_CLASS_MEMBER
-            | JS_METHOD_OBJECT_MEMBER
-            | JS_SETTER_CLASS_MEMBER
-            | JS_SETTER_OBJECT_MEMBER
-            | TS_CONSTRUCTOR_SIGNATURE_CLASS_MEMBER
-            | TS_GETTER_SIGNATURE_CLASS_MEMBER
-            | TS_METHOD_SIGNATURE_CLASS_MEMBER
-            | TS_SETTER_SIGNATURE_CLASS_MEMBER
-    )
+    METHOD_LIKE_KINDS.matches(kind)
 }
 
 /// Returns whether `kind` names a method-like member rather than describing what
