@@ -13,7 +13,7 @@ Upstream's own instructions still apply to code: `CONTRIBUTING.md`, `AGENTS.md`,
 All must pass. Start them on a branch, without releasing anything:
 
 - `gh workflow run main.yml --ref <branch>` runs format, lint, dependency audit, tests on three systems, and doc tests.
-- `gh workflow run release_from_main.yml --ref <branch>` builds all five release binaries. It publishes only from `main`.
+- `gh workflow run release_from_main.yml --ref <branch>` builds the three release binaries. It publishes only from `main`.
 
 The last two rows below are in neither run. Say so in the report if they matter to the change.
 

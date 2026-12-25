@@ -77,7 +77,7 @@ jobs:
           fi
 
           # The version becomes a git tag and part of an asset URL. Validate it
-          # here so a bad input fails in seconds rather than after five builds.
+          # here so a bad input fails in seconds rather than after the builds.
           case "$version" in
             "" | *[!A-Za-z0-9.+-]* )
               echo "::error::Version may only contain letters, digits, dots, plus and hyphen: '$version'"
@@ -120,6 +120,9 @@ jobs:
       # Report every broken target in one run instead of one per attempt.
       fail-fast: false
       matrix:
+        # There are no Mac targets: nothing that uses these releases runs on a
+        # Mac, and one job that never gets a runner blocks the whole release.
+        # GitHub's free Mac runners are often unavailable.
         include:
           - os: ubuntu-24.04
             target: x86_64-unknown-linux-gnu
@@ -130,18 +133,6 @@ jobs:
           - os: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
             code-target: linux-arm64
-          # Every image is pinned rather than `-latest`, because the macOS
-          # version a binary is built on sets the minimum macOS version it will
-          # run on. Both Mac targets therefore build on macOS 15, the oldest
-          # image still offered for each architecture. `macos-15-intel` is the
-          # last Intel image GitHub plans to provide; it retires in 2027, after
-          # which this entry has to go.
-          - os: macos-15
-            target: aarch64-apple-darwin
-            code-target: darwin-arm64
-          - os: macos-15-intel
-            target: x86_64-apple-darwin
-            code-target: darwin-x64
           - os: windows-2022
             target: x86_64-pc-windows-msvc
             code-target: win32-x64
@@ -177,7 +168,7 @@ jobs:
           BIOME_VERSION: ${{ needs.version.outputs.version }}
           RUSTFLAGS: "-C strip=symbols -C codegen-units=1"
           # Fat LTO, the default of the release profile, needs up to 16 GB to
-          # link the CLI, and the runners have between 7 and 16 GB. Thin LTO
+          # link the CLI, which is all the memory the runners have. Thin LTO
           # needs about 5 GB and makes the binary about 10% larger.
           CARGO_PROFILE_RELEASE_LTO: thin
         run: cargo build -p biome_cli --release --target "$TARGET"
@@ -244,12 +235,12 @@ jobs:
           {
             echo "Built from \`main\` at \`$COMMIT\`."
             echo
-            echo "Assets: \`darwin-arm64\`, \`darwin-x64\`, \`linux-x64\`, \`linux-arm64\`, \`win32-x64.exe\`."
+            echo "Assets: \`linux-x64\`, \`linux-arm64\`, \`win32-x64.exe\`."
             echo
             echo '### Install'
             echo
             echo '```bash'
-            echo "curl -fsSLo biome 'https://github.com/$REPO/releases/download/$TAG/biome-darwin-arm64'"
+            echo "curl -fsSLo biome 'https://github.com/$REPO/releases/download/$TAG/biome-linux-x64'"
             echo 'chmod +x biome'
             echo './biome --version'
             echo '```'
@@ -257,8 +248,8 @@ jobs:
             echo 'Or with the GitHub CLI:'
             echo
             echo '```bash'
-            echo "gh release download '$TAG' --repo '$REPO' --pattern 'biome-darwin-arm64'"
-            echo 'chmod +x biome-darwin-arm64'
+            echo "gh release download '$TAG' --repo '$REPO' --pattern 'biome-linux-x64'"
+            echo 'chmod +x biome-linux-x64'
             echo '```'
             echo
             echo "Checksums are in \`SHA256SUMS\`, verifiable with \`sha256sum -c SHA256SUMS\`."
