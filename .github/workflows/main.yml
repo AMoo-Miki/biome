@@ -164,6 +164,11 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
+    env:
+      # Fat LTO with full debug info, which `cargo coverage` asks for, needs more
+      # memory to link than the 16 GB these runners have.
+      CARGO_PROFILE_RELEASE_LTO: thin
+      CARGO_PROFILE_RELEASE_WITH_DEBUG_DEBUG: 'false'
     steps:
       # ref: https://github.com/orgs/community/discussions/26952
       - name: Support longpaths
